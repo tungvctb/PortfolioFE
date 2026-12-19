@@ -1,0 +1,72 @@
+<app-modal
+  [isOpen]="true"
+  (close)="close()"
+  className="m-4 max-h-[calc(100dvh-2rem)] max-w-[584px] overflow-y-auto p-5 sm:p-8"
+>
+  <form (ngSubmit)="submit()" role="dialog" aria-modal="true" aria-labelledby="project-form-title">
+    <h3 id="project-form-title" class="pr-12 mb-6 text-lg font-medium text-gray-800 dark:text-white/90">
+      {{ target ? 'Sửa project' : 'Thêm project' }}
+    </h3>
+
+    <!-- id phải bind bằng [id], viết id="..." thì thẻ bọc ngoài cũng nhận id đó và label trỏ sai -->
+    <div class="space-y-5">
+      <div>
+        <app-label for="project-title">Tiêu đề <span class="text-error-500">*</span></app-label>
+        <app-input-field
+          [id]="'project-title'"
+          name="title"
+          placeholder="Tên project"
+          [value]="form().title"
+          (valueChange)="setField('title', $event)"
+          [error]="!!errors().title"
+          [hint]="errors().title"
+          [disabled]="saving()"
+        />
+      </div>
+
+      <div>
+        <app-label for="project-description">Mô tả</app-label>
+        <app-text-area
+          [id]="'project-description'"
+          name="description"
+          placeholder="Project làm gì, dùng công nghệ nào"
+          [rows]="5"
+          [value]="form().description"
+          (valueChange)="setField('description', $event)"
+          [error]="!!errors().description"
+          [hint]="errors().description ?? ''"
+          [className]="errors().description ? 'border-error-500!' : ''"
+          [disabled]="saving()"
+        />
+      </div>
+
+      <div>
+        <app-label for="project-githubUrl">Link GitHub</app-label>
+        <app-input-field
+          [id]="'project-githubUrl'"
+          name="githubUrl"
+          type="url"
+          placeholder="https://github.com/ten/repo"
+          [value]="form().githubUrl"
+          (valueChange)="setField('githubUrl', $event)"
+          [error]="!!errors().githubUrl"
+          [hint]="errors().githubUrl"
+          [disabled]="saving()"
+        />
+      </div>
+    </div>
+
+    @if (formError()) {
+    <div role="alert" class="mt-5 wrap-anywhere">
+      <app-alert variant="error" title="Chưa lưu được" [message]="formError()" />
+    </div>
+    }
+
+    <div class="flex items-center justify-end gap-3 mt-6">
+      <app-button size="sm" variant="outline" [disabled]="saving()" (btnClick)="close()">Hủy</app-button>
+      <app-button type="submit" size="sm" [disabled]="saving()">
+        {{ saving() ? 'Đang lưu...' : 'Lưu' }}
+      </app-button>
+    </div>
+  </form>
+</app-modal>

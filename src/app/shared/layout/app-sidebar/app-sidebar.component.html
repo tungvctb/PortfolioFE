@@ -215,6 +215,7 @@
                 <a
                   [routerLink]="nav.path"
                   routerLinkActive="menu-item-active"
+                  (click)="onSubmenuClick()"
                   class="menu-item group"
                   [ngClass]="{ 'menu-item-inactive': !isActive(nav.path) }"
                 >
@@ -421,6 +422,7 @@
                 <a
                   [routerLink]="nav.path"
                   routerLinkActive="menu-item-active"
+                  (click)="onSubmenuClick()"
                   class="menu-item group"
                   [ngClass]="{ 'menu-item-inactive': !isActive(nav.path) }"
                 >
