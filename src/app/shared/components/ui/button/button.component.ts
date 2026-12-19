@@ -16,6 +16,7 @@ import { SafeHtmlPipe } from '../../../pipe/safe-html.pipe';
 })
 export class ButtonComponent {
 
+  @Input() type: 'button' | 'submit' = 'button';
   @Input() size: 'sm' | 'md' = 'md';
   @Input() variant: 'primary' | 'outline' = 'primary';
   @Input() disabled = false;

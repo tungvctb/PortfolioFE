@@ -1,4 +1,4 @@
 export const environment = {
-  production: true,
-  apiUrl: 'https://localhost:7268'
+  production: false,
+  apiUrl: '/api' // ng serve chuyển tiếp sang backend, xem proxy.conf.json
 };
