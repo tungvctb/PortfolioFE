@@ -53,9 +53,9 @@ export class SigninFormComponent {
     this.errorMessage = '';
     try {
       await this.auth.login(username, this.password, this.isChecked);
-      // Chỉ quay lại đường dẫn trong app
+      // Chỉ quay lại đường dẫn trong app, trừ chính trang đăng nhập/đăng ký. Còn lại vào khu admin
       const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') ?? '';
-      await this.router.navigateByUrl(/^\/(?![\/\\])/.test(returnUrl) ? returnUrl : '/');
+      await this.router.navigateByUrl(/^\/(?![\/\\]|(signin|signup)([\/?#;]|$))/.test(returnUrl) ? returnUrl : '/admin');
     } catch (err) {
       this.errorMessage = this.toMessage(err);
     } finally {

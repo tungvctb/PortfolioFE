@@ -1,19 +1,18 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { DropdownComponent } from '../../ui/dropdown/dropdown.component';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
-import { DropdownItemTwoComponent } from '../../ui/dropdown/dropdown-item/dropdown-item.component-two';
 
 @Component({
   selector: 'app-user-dropdown',
   templateUrl: './user-dropdown.component.html',
-  imports:[CommonModule,RouterModule,DropdownComponent,DropdownItemTwoComponent]
+  imports:[CommonModule,DropdownComponent]
 })
 export class UserDropdownComponent {
   private readonly auth = inject(AuthService);
 
   readonly user = this.auth.user;
+  readonly initial = computed(() => this.user()?.username?.trim().charAt(0) || '?');
   isOpen = false;
 
   toggleDropdown() {
@@ -22,6 +21,13 @@ export class UserDropdownComponent {
 
   closeDropdown() {
     this.isOpen = false;
+  }
+
+  /** Nút đang giữ focus trong menu sắp bị gỡ, nên đưa focus về nút mở menu. */
+  closeByEscape(toggle: HTMLElement) {
+    if (!this.isOpen) return;
+    this.closeDropdown();
+    toggle.focus();
   }
 
   signOut() {
