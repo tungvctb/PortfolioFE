@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { GridShapeComponent } from '../../../shared/components/common/grid-shape/grid-shape.component';
 import { RouterModule } from '@angular/router';
+import { ADMIN_HOME } from '../../../shared/admin-features';
 
 @Component({
   selector: 'app-not-found',
@@ -12,6 +13,7 @@ import { RouterModule } from '@angular/router';
   styles: ``
 })
 export class NotFoundComponent {
+  readonly homePath = ADMIN_HOME;
 
   currentYear: number = new Date().getFullYear();
 }

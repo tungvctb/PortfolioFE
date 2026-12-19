@@ -1,0 +1,150 @@
+import { DatePipe } from '@angular/common';
+import { Component, Injector, OnInit, afterNextRender, computed, inject, signal } from '@angular/core';
+import { PageBreadcrumbComponent } from '../../shared/components/common/page-breadcrumb/page-breadcrumb.component';
+import { AlertComponent } from '../../shared/components/ui/alert/alert.component';
+import { ButtonComponent } from '../../shared/components/ui/button/button.component';
+import { ModalComponent } from '../../shared/components/ui/modal/modal.component';
+import { AuthService } from '../../shared/services/auth.service';
+import { Project, ProjectService } from '../../shared/services/project.service';
+import { apiErrorMessage, isNotFound } from '../../shared/utils/api-error';
+import { isHttpUrl } from '../../shared/utils/url';
+import { ProjectFormComponent } from './project-form/project-form.component';
+
+interface Notice {
+  variant: 'success' | 'warning';
+  title: string;
+  message: string;
+}
+
+@Component({
+  selector: 'app-projects',
+  imports: [
+    DatePipe,
+    AlertComponent,
+    ButtonComponent,
+    ModalComponent,
+    PageBreadcrumbComponent,
+    ProjectFormComponent,
+  ],
+  templateUrl: './projects.component.html',
+})
+export class ProjectsComponent implements OnInit {
+  private readonly projectService = inject(ProjectService);
+  private readonly auth = inject(AuthService);
+  private readonly injector = inject(Injector);
+
+  private readonly permissions = computed(() => this.auth.user()?.permissions ?? []);
+  readonly canCreate = computed(() => this.permissions().includes('projects.create'));
+  readonly canUpdate = computed(() => this.permissions().includes('projects.update'));
+  readonly canDelete = computed(() => this.permissions().includes('projects.delete'));
+
+  readonly projects = signal<Project[]>([]);
+  readonly loading = signal(false);
+  readonly loadError = signal('');
+  readonly notice = signal<Notice | null>(null);
+
+  readonly formOpen = signal(false);
+  /** Project đang sửa, null = thêm mới. */
+  readonly editing = signal<Project | null>(null);
+
+  readonly deleteTarget = signal<Project | null>(null);
+  readonly deleting = signal(false);
+  readonly deleteError = signal('');
+
+  readonly isHttpUrl = isHttpUrl;
+
+  ngOnInit() {
+    this.load();
+  }
+
+  async load() {
+    if (this.loading()) return;
+
+    this.loading.set(true);
+    this.loadError.set('');
+    try {
+      this.projects.set(await this.projectService.getAll());
+    } catch (err) {
+      this.loadError.set(apiErrorMessage(err));
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  private modalOpen(): boolean {
+    return this.formOpen() || this.deleteTarget() !== null;
+  }
+
+  openForm(project: Project | null) {
+    if (this.modalOpen()) return;
+
+    this.notice.set(null);
+    this.editing.set(project);
+    this.formOpen.set(true);
+  }
+
+  onSaved(saved: Project) {
+    const isNew = !this.projects().some((p) => p.id === saved.id);
+    this.formOpen.set(false);
+    this.projects.update((list) =>
+      isNew ? [saved, ...list] : list.map((p) => (p.id === saved.id ? saved : p))
+    );
+    this.notice.set({
+      variant: 'success',
+      title: isNew ? 'Đã thêm project' : 'Đã lưu thay đổi',
+      message: saved.title,
+    });
+  }
+
+  onEditNotFound(project: Project) {
+    this.formOpen.set(false);
+    this.reloadMissing(project);
+  }
+
+  askDelete(project: Project) {
+    if (this.modalOpen()) return;
+
+    this.notice.set(null);
+    this.deleteError.set('');
+    this.deleteTarget.set(project);
+    // Chờ Angular vẽ xong hộp thoại. Không dùng setTimeout: nó chạy trước lượt vẽ (eventCoalescing)
+    afterNextRender(() => document.getElementById('delete-dialog')?.focus(), { injector: this.injector });
+  }
+
+  cancelDelete() {
+    if (!this.deleting()) this.deleteTarget.set(null);
+  }
+
+  async confirmDelete() {
+    const target = this.deleteTarget();
+    if (!target || this.deleting()) return;
+
+    this.deleting.set(true);
+    this.deleteError.set('');
+    try {
+      await this.projectService.delete(target.id);
+      this.deleteTarget.set(null);
+      this.projects.update((list) => list.filter((p) => p.id !== target.id));
+      this.notice.set({ variant: 'success', title: 'Đã xóa project', message: target.title });
+    } catch (err) {
+      if (isNotFound(err)) {
+        this.deleteTarget.set(null);
+        this.reloadMissing(target);
+      } else {
+        this.deleteError.set(apiErrorMessage(err));
+      }
+    } finally {
+      this.deleting.set(false);
+    }
+  }
+
+  /** Người khác đã xóa project này: báo và tải lại danh sách. */
+  private reloadMissing(project: Project) {
+    this.notice.set({
+      variant: 'warning',
+      title: 'Không tìm thấy project',
+      message: `“${project.title}” không còn tồn tại, có thể người khác đã xóa.`,
+    });
+    this.load();
+  }
+}

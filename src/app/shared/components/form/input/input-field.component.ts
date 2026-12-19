@@ -11,6 +11,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
         [id]="id"
         [name]="name"
         [placeholder]="placeholder"
+        [attr.autocomplete]="autocomplete"
         [value]="value"
         [min]="min"
         [max]="max"
@@ -39,6 +40,7 @@ export class InputFieldComponent {
   @Input() id?: string = '';
   @Input() name?: string = '';
   @Input() placeholder?: string = '';
+  @Input() autocomplete?: string;
   @Input() value: string | number = '';
   @Input() min?: string;
   @Input() max?: string;

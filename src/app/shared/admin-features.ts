@@ -1,0 +1,35 @@
+/**
+ * Danh sách tính năng của khu admin, khai báo ở một chỗ.
+ * Sidebar và trang Tổng quan cùng đọc từ đây.
+ *
+ * Làm xong một tính năng: thêm `path` vào dòng của nó (route thì khai báo ở app.routes.ts).
+ * Có `path`: hiện trong sidebar và ở mục "Nội dung quản lý được".
+ * Chưa có `path`: nằm ở mục "Chưa có", không bấm được.
+ * Muốn hiện số lượng trên trang Tổng quan thì thêm hàm đếm vào `counters` của OverviewComponent.
+ */
+export interface AdminFeature {
+  key: string;
+  name: string;
+  description: string;
+  /** Đường dẫn trang quản lý. Bỏ trống = chưa làm. */
+  path?: string;
+  /** Icon SVG trong sidebar. Bỏ trống thì dùng icon mặc định. */
+  icon?: string;
+}
+
+export const ADMIN_HOME = '/admin';
+
+export const ADMIN_FEATURES: AdminFeature[] = [
+  {
+    key: 'projects',
+    name: 'Project',
+    description: 'Các project hiện trên portfolio: tiêu đề, mô tả, link GitHub.',
+    path: '/admin/projects',
+    icon: `<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M3.75 6.75c0-.83.67-1.5 1.5-1.5h4.38l2 2.25h7.12c.83 0 1.5.67 1.5 1.5v9.25c0 .83-.67 1.5-1.5 1.5H5.25c-.83 0-1.5-.67-1.5-1.5v-11.5Z"/></svg>`,
+  },
+  { key: 'skills', name: 'Kỹ năng', description: 'Danh sách kỹ năng và mức độ thành thạo.' },
+  { key: 'experience', name: 'Kinh nghiệm', description: 'Quá trình làm việc và học tập.' },
+  { key: 'posts', name: 'Bài viết', description: 'Bài blog và ghi chú.' },
+  { key: 'images', name: 'Ảnh', description: 'Tải lên và quản lý ảnh dùng trong nội dung.' },
+  { key: 'users', name: 'Quản lý user', description: 'Tạo user, gán role và quyền.' },
+];
