@@ -1,10 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, Injector, afterNextRender, inject, signal } from '@angular/core';
+import { Component, ElementRef, Injector, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
 import { apiErrorMessage, apiFieldErrors } from '../../../utils/api-error';
 import { passwordError } from '../../../utils/auth-rules';
+import { focusAfterRender, restoreSubmitFocus } from '../../../utils/focus';
 import { InputFieldComponent } from '../../form/input/input-field.component';
 import { PasswordFieldComponent } from '../../form/input/password-field.component';
 import { LabelComponent } from '../../form/label/label.component';
@@ -47,6 +48,7 @@ const toField = (name: unknown): Field | undefined =>
 export class SignupFormComponent {
   private readonly auth = inject(AuthService);
   private readonly injector = inject(Injector);
+  private readonly formEl = viewChild<ElementRef<HTMLFormElement>>('formEl');
 
   readonly form = signal<Record<Field, string>>({ ...EMPTY });
   readonly errors = signal<Errors>({});
@@ -75,7 +77,7 @@ export class SignupFormComponent {
       this.form.set({ ...EMPTY });
       this.done.set(true);
       // Form bị gỡ cùng nút đang giữ focus: chuyển focus sang khối thành công khi đã render
-      afterNextRender(() => document.getElementById('signup-done')?.focus(), { injector: this.injector });
+      focusAfterRender(this.injector, () => document.getElementById('signup-done'));
     } catch (err) {
       this.handleError(err);
     } finally {
@@ -98,19 +100,22 @@ export class SignupFormComponent {
   private showErrors(errors: Errors): boolean {
     this.errors.set(errors);
     const first = FIELDS.find((f) => errors[f]);
-    if (first) document.getElementById(`signup-${first.toLowerCase()}`)?.focus();
+    if (first) focusAfterRender(this.injector, () => document.getElementById(`signup-${first.toLowerCase()}`));
     return !!first;
   }
 
   private handleError(err: unknown) {
     const errors: Errors = {};
+    const others: string[] = [];
 
     // 400 từ validator: mảng { field, error }, câu tiếng Việt nên hiện nguyên văn
     for (const { field, error } of apiFieldErrors(err)) {
       const key = toField(field);
       if (key) errors[key] ??= error;
+      else if (error) others.push(error);
     }
-    if (this.showErrors(errors)) return;
+    // Field không khớp ô nào thì hiện câu của server ở vùng lỗi chung
+    let message = others.join(' ');
 
     // 400 do ASP.NET tự bắt: errors là object, câu tiếng Anh nên thay bằng câu chung
     const raw = err instanceof HttpErrorResponse && err.status === 400 ? err.error?.errors : null;
@@ -119,12 +124,12 @@ export class SignupFormComponent {
         const f = toField(key);
         if (f) errors[f] = 'Giá trị chưa hợp lệ.';
       }
-      this.showErrors(errors);
-      this.formError.set('Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.');
-      return;
+      message = 'Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.';
     }
 
     // Trùng tài khoản (detail), 429, mất máy chủ: vùng lỗi chung, giữ dữ liệu đã nhập
-    this.formError.set(apiErrorMessage(err));
+    const hasFieldError = this.showErrors(errors);
+    this.formError.set(message || (hasFieldError ? '' : apiErrorMessage(err)));
+    if (!hasFieldError) restoreSubmitFocus(this.injector, () => this.formEl()?.nativeElement);
   }
 }

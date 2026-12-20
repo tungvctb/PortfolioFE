@@ -9,7 +9,7 @@
   </div>
 
   <!-- id phải bind bằng [id], viết id="..." thì thẻ bọc ngoài cũng nhận id đó và label trỏ sai -->
-  <form (ngSubmit)="submit()" class="space-y-6">
+  <form #formEl (ngSubmit)="submit()" class="space-y-6">
     <div>
       <app-label for="signin-username">Tên đăng nhập <span class="text-error-500">*</span></app-label>
       <app-input-field
