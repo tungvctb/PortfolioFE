@@ -65,6 +65,11 @@ export class AuthService {
     this.save(session, remember ? localStorage : sessionStorage);
   }
 
+  /** Tạo tài khoản, không tự đăng nhập. */
+  async register(body: { username: string; email: string; password: string; fullName: string }): Promise<void> {
+    await firstValueFrom(this.http.post(`${AUTH_URL}/register`, body));
+  }
+
   async logout(): Promise<void> {
     let session = readSession();
     this.clear();
@@ -86,6 +91,21 @@ export class AuthService {
     } catch {
       // Refresh token sẽ tự hết hạn
     }
+  }
+
+  /** Xin đặt lại mật khẩu. Trả câu thông báo của API, giống nhau dù email có hay không. */
+  async forgotPassword(email: string): Promise<string> {
+    const res = await firstValueFrom(
+      this.http.post<{ message: string }>(`${AUTH_URL}/forgot-password`, { email })
+    );
+    return res.message;
+  }
+
+  async resetPassword(email: string, token: string, newPassword: string): Promise<string> {
+    const res = await firstValueFrom(
+      this.http.post<{ message: string }>(`${AUTH_URL}/reset-password`, { email, token, newPassword })
+    );
+    return res.message;
   }
 
   /** Đổi token mới. Nhiều request cùng gặp 401 chỉ gọi API một lần. */

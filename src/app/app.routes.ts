@@ -45,12 +45,22 @@ export const routes: Routes = [
   {
     path:'signin',
     component:SignInComponent,
-    title:'Sign In | Portfolio'
+    title:'Đăng nhập | Portfolio'
   },
   {
     path:'signup',
     component:SignUpComponent,
-    title:'Sign Up | Portfolio'
+    title:'Đăng ký | Portfolio'
+  },
+  {
+    path:'forgot-password',
+    loadComponent:() => import('./pages/auth-pages/forgot-password/forgot-password.component').then((m) => m.ForgotPasswordComponent),
+    title:'Quên mật khẩu | Portfolio'
+  },
+  {
+    path:'reset-password',
+    loadComponent:() => import('./pages/auth-pages/reset-password/reset-password.component').then((m) => m.ResetPasswordComponent),
+    title:'Đặt lại mật khẩu | Portfolio'
   },
   // error pages
   {

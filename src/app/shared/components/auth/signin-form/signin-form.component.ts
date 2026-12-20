@@ -1,74 +1,97 @@
-
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
-import { LabelComponent } from '../../form/label/label.component';
-import { CheckboxComponent } from '../../form/input/checkbox.component';
-import { ButtonComponent } from '../../ui/button/button.component';
-import { InputFieldComponent } from '../../form/input/input-field.component';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { Component, DestroyRef, ElementRef, Injector, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterModule, UrlSerializer, UrlTree } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
+import { apiErrorMessage } from '../../../utils/api-error';
+import { focusAfterRender, restoreSubmitFocus } from '../../../utils/focus';
+import { CheckboxComponent } from '../../form/input/checkbox.component';
+import { InputFieldComponent } from '../../form/input/input-field.component';
+import { PasswordFieldComponent } from '../../form/input/password-field.component';
+import { LabelComponent } from '../../form/label/label.component';
+import { AlertComponent } from '../../ui/alert/alert.component';
+import { ButtonComponent } from '../../ui/button/button.component';
+
+type Field = 'username' | 'password';
+
+const AUTH_PAGES = ['signin', 'signup', 'forgot-password', 'reset-password'];
 
 @Component({
   selector: 'app-signin-form',
   imports: [
-    LabelComponent,
-    CheckboxComponent,
-    ButtonComponent,
-    InputFieldComponent,
+    FormsModule,
     RouterModule,
-    FormsModule
-],
+    AlertComponent,
+    ButtonComponent,
+    CheckboxComponent,
+    InputFieldComponent,
+    LabelComponent,
+    PasswordFieldComponent,
+  ],
   templateUrl: './signin-form.component.html',
-  styles: ``
 })
 export class SigninFormComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly urlSerializer = inject(UrlSerializer);
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly formEl = viewChild<ElementRef<HTMLFormElement>>('formEl');
 
-  showPassword = false;
-  isChecked = false;
+  readonly form = signal<Record<Field, string>>({ username: '', password: '' });
+  readonly remember = signal(false);
+  readonly errors = signal<Partial<Record<Field, string>>>({});
+  readonly formError = signal('');
+  readonly loading = signal(false);
 
-  username = '';
-  password = '';
-
-  loading = false;
-  errorMessage = '';
-
-  togglePasswordVisibility() {
-    this.showPassword = !this.showPassword;
+  setField(field: Field, value: string | number) {
+    this.form.update((form) => ({ ...form, [field]: String(value) }));
+    this.errors.update((errors) => ({ ...errors, [field]: undefined }));
   }
 
-  async onSignIn() {
-    if (this.loading) return;
+  async submit() {
+    if (this.loading()) return;
 
-    const username = this.username.trim();
-    if (!username || !this.password) {
-      this.errorMessage = 'Vui lòng nhập tên đăng nhập và mật khẩu.';
+    const username = this.form().username.trim();
+    const { password } = this.form();
+
+    this.formError.set('');
+    this.errors.set({
+      username: username ? undefined : 'Vui lòng nhập tên đăng nhập.',
+      password: password ? undefined : 'Vui lòng nhập mật khẩu.',
+    });
+    if (!username || !password) {
+      focusAfterRender(this.injector, () => document.getElementById(username ? 'signin-password' : 'signin-username'));
       return;
     }
 
-    this.loading = true;
-    this.errorMessage = '';
+    this.loading.set(true);
     try {
-      await this.auth.login(username, this.password, this.isChecked);
-      // Chỉ quay lại đường dẫn trong app, trừ chính trang đăng nhập/đăng ký. Còn lại vào khu admin
-      const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') ?? '';
-      await this.router.navigateByUrl(/^\/(?![\/\\]|(signin|signup)([\/?#;]|$))/.test(returnUrl) ? returnUrl : '/admin');
+      await this.auth.login(username, password, this.remember());
+      // Đã sang trang khác trong lúc chờ: phiên vẫn được lưu nhưng không kéo người dùng khỏi trang đó
+      if (this.destroyRef.destroyed) return;
+      await this.router.navigateByUrl(this.safeReturnUrl() ?? '/admin');
     } catch (err) {
-      this.errorMessage = this.toMessage(err);
+      this.formError.set(apiErrorMessage(err));
+      restoreSubmitFocus(this.injector, () => this.formEl()?.nativeElement);
     } finally {
-      this.loading = false;
+      this.loading.set(false);
     }
   }
 
-  private toMessage(err: unknown): string {
-    if (err instanceof HttpErrorResponse) {
-      // Backend trả problem+json, thông báo nằm ở detail
-      if (typeof err.error?.detail === 'string') return err.error.detail;
-      if (err.status === 0 || err.status >= 500) return 'Không kết nối được máy chủ. Vui lòng thử lại sau.';
+  /**
+   * Chỉ nhận đường dẫn trong app, trừ các trang auth. So đoạn đầu sau khi giải mã %xx, để /%73ignin không lọt qua.
+   * Không dùng router.parseUrl: URL hỏng (/%) thì hàm đó in cảnh báo ra console và trả về '/' thay vì ném lỗi.
+   */
+  private safeReturnUrl(): UrlTree | null {
+    const url = this.route.snapshot.queryParamMap.get('returnUrl') ?? '';
+    if (!/^\/(?![\/\\])/.test(url)) return null;
+    try {
+      const tree = this.urlSerializer.parse(url);
+      const first = tree.root.children['primary']?.segments[0]?.path ?? '';
+      return AUTH_PAGES.includes(first) ? null : tree;
+    } catch {
+      return null;
     }
-    return 'Đăng nhập không thành công. Vui lòng thử lại.';
   }
 }
