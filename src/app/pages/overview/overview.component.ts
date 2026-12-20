@@ -27,7 +27,12 @@ export class OverviewComponent implements OnInit {
 
   /** Hàm đếm theo key của tính năng. Tính năng không có hàm đếm thì không hiện số. */
   private readonly counters: Record<string, () => Promise<number>> = {
-    projects: async () => (await this.projectService.getAll()).length,
+    // Có quyền đọc thì đếm cả nháp (route admin), không thì chỉ đếm project đang hiện
+    projects: async () =>
+      (this.permissions().includes('projects.read')
+        ? await this.projectService.getAll()
+        : await this.projectService.getPublished()
+      ).length,
   };
 
   readonly counts = signal<Record<string, CountState>>({});

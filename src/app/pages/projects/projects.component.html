@@ -33,14 +33,39 @@
       @for (project of projects(); track project.id) {
       <li class="flex items-start gap-3 px-4 py-4 sm:gap-6 sm:px-6">
         <div class="flex-1 min-w-0 wrap-anywhere">
-          <h4 class="text-sm font-medium text-gray-800 dark:text-white/90">{{ project.title }}</h4>
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h4 class="text-sm font-medium text-gray-800 dark:text-white/90">{{ project.title }}</h4>
+            @if (project.isPublished) {
+            <span class="shrink-0 rounded-full bg-success-50 px-2 py-0.5 text-theme-xs font-medium text-success-600 dark:bg-success-500/15 dark:text-success-500">Đang hiện</span>
+            } @else {
+            <span class="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-theme-xs font-medium text-gray-600 dark:bg-white/5 dark:text-gray-400">Nháp</span>
+            }
+          </div>
           @if (project.description) {
           <p class="mt-1 text-sm text-gray-500 line-clamp-2 dark:text-gray-400">{{ project.description }}</p>
           }
+          @if (project.technologies.length) {
+          <ul class="flex flex-wrap gap-1.5 mt-2" aria-label="Công nghệ">
+            @for (tech of project.technologies; track $index) {
+            <li class="max-w-full rounded-md wrap-anywhere bg-brand-50 px-2 py-0.5 text-theme-xs text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">{{ tech }}</li>
+            }
+          </ul>
+          }
           <div class="flex flex-wrap mt-2 text-theme-xs gap-x-4 gap-y-1">
+            <span class="text-gray-500 dark:text-gray-400">Thứ tự: {{ project.sortOrder }}</span>
             <span class="text-gray-500 dark:text-gray-400">
               Ngày tạo: <time [attr.datetime]="project.createdAt">{{ project.createdAt | date: 'dd/MM/yyyy' }}</time>
             </span>
+            @if (isHttpUrl(project.demoUrl)) {
+            <a
+              [href]="project.demoUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="max-w-full truncate text-brand-500 hover:underline dark:text-brand-400"
+            >Demo: {{ project.demoUrl }}</a>
+            } @else if (project.demoUrl) {
+            <span class="max-w-full text-gray-500 truncate dark:text-gray-400">Demo: {{ project.demoUrl }}</span>
+            }
             @if (isHttpUrl(project.githubUrl)) {
             <a
               [href]="project.githubUrl"

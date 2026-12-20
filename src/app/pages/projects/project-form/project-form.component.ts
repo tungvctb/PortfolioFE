@@ -13,7 +13,32 @@ import { isHttpUrl } from '../../../shared/utils/url';
 type Field = keyof ProjectInput;
 type FieldErrors = Partial<Record<Field, string>>;
 
-const FIELDS: Field[] = ['title', 'description', 'githubUrl'];
+/** Giá trị các ô nhập: công nghệ và thứ tự giữ dạng chữ cho tới lúc lưu. */
+interface FormState {
+  title: string;
+  description: string;
+  githubUrl: string;
+  demoUrl: string;
+  technologies: string;
+  sortOrder: string;
+  isPublished: boolean;
+}
+
+type TextField = Exclude<keyof FormState, 'isPublished'>;
+
+// Thứ tự = thứ tự Tab, và là ô được đưa con trỏ tới khi có lỗi
+const FIELDS: Field[] = [
+  'title',
+  'description',
+  'githubUrl',
+  'demoUrl',
+  'technologies',
+  'sortOrder',
+  'isPublished',
+];
+
+const MAX_TECHNOLOGIES = 20;
+const MAX_SORT_ORDER = 100000;
 
 /** Modal thêm hoặc sửa project. Trang cha tạo mới component này mỗi lần mở. */
 @Component({
@@ -42,7 +67,15 @@ export class ProjectFormComponent implements OnInit {
   /** Project chốt lúc mở form. Lưu theo biến này, không đọc lại input. */
   target: Project | null = null;
 
-  readonly form = signal<ProjectInput>({ title: '', description: '', githubUrl: '' });
+  readonly form = signal<FormState>({
+    title: '',
+    description: '',
+    githubUrl: '',
+    demoUrl: '',
+    technologies: '',
+    sortOrder: '0',
+    isPublished: false, // thêm mới mặc định là nháp
+  });
   readonly errors = signal<FieldErrors>({});
   readonly formError = signal('');
   readonly saving = signal(false);
@@ -50,15 +83,28 @@ export class ProjectFormComponent implements OnInit {
   ngOnInit() {
     this.target = this.project;
     if (this.target) {
-      const { title, description, githubUrl } = this.target;
-      this.form.set({ title, description, githubUrl });
+      const t = this.target;
+      this.form.set({
+        title: t.title,
+        description: t.description,
+        githubUrl: t.githubUrl,
+        demoUrl: t.demoUrl ?? '',
+        technologies: (t.technologies ?? []).join(', '),
+        sortOrder: String(t.sortOrder ?? 0),
+        isPublished: !!t.isPublished,
+      });
     }
     this.focus('title');
   }
 
-  setField(field: Field, value: string | number) {
+  setField(field: TextField, value: string | number) {
     this.form.update((form) => ({ ...form, [field]: String(value) }));
     this.errors.update((errors) => ({ ...errors, [field]: undefined }));
+  }
+
+  setPublished(checked: boolean) {
+    this.form.update((form) => ({ ...form, isPublished: checked }));
+    this.errors.update((errors) => ({ ...errors, isPublished: undefined }));
   }
 
   close() {
@@ -69,10 +115,19 @@ export class ProjectFormComponent implements OnInit {
     if (this.saving()) return;
 
     const form = this.form();
+    const sortText = form.sortOrder.trim();
     const input: ProjectInput = {
       title: form.title.trim(),
       description: form.description.trim(),
       githubUrl: form.githubUrl.trim(),
+      demoUrl: form.demoUrl.trim(),
+      technologies: form.technologies
+        .split(',')
+        .map((t) => t.trim())
+        .filter((t) => t.length > 0),
+      // Ô trống coi như 0; giá trị không phải số để NaN cho validate bắt
+      sortOrder: sortText === '' ? 0 : Number(sortText),
+      isPublished: form.isPublished,
     };
 
     this.formError.set('');
@@ -93,7 +148,8 @@ export class ProjectFormComponent implements OnInit {
     }
   }
 
-  private validate({ title, description, githubUrl }: ProjectInput): FieldErrors {
+  private validate(input: ProjectInput): FieldErrors {
+    const { title, description, githubUrl, demoUrl, technologies, sortOrder } = input;
     const errors: FieldErrors = {};
     if (!title) errors.title = 'Tiêu đề không được để trống.';
     else if (title.length > 100) errors.title = 'Tiêu đề không được vượt quá 100 ký tự.';
@@ -103,6 +159,20 @@ export class ProjectFormComponent implements OnInit {
     if (githubUrl.length > 500) errors.githubUrl = 'Link GitHub không được vượt quá 500 ký tự.';
     else if (githubUrl && !isHttpUrl(githubUrl))
       errors.githubUrl = 'Link GitHub phải là địa chỉ đầy đủ, bắt đầu bằng http:// hoặc https://.';
+
+    if (demoUrl.length > 500) errors.demoUrl = 'Link demo không được vượt quá 500 ký tự.';
+    else if (demoUrl && !isHttpUrl(demoUrl))
+      errors.demoUrl = 'Link demo phải là địa chỉ đầy đủ, bắt đầu bằng http:// hoặc https://.';
+
+    if (technologies.length > MAX_TECHNOLOGIES)
+      errors.technologies = `Tối đa ${MAX_TECHNOLOGIES} công nghệ.`;
+    else if (technologies.some((t) => t.length > 50))
+      errors.technologies = 'Mỗi công nghệ không được vượt quá 50 ký tự.';
+    else if (new Set(technologies.map((t) => t.toLowerCase())).size !== technologies.length)
+      errors.technologies = 'Công nghệ không được trùng nhau.';
+
+    if (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > MAX_SORT_ORDER)
+      errors.sortOrder = `Thứ tự phải là số nguyên từ 0 đến ${MAX_SORT_ORDER}.`;
     return errors;
   }
 
@@ -110,7 +180,9 @@ export class ProjectFormComponent implements OnInit {
     const errors: FieldErrors = {};
     const others: string[] = [];
     for (const { field, error } of apiFieldErrors(err)) {
-      const name = FIELDS.find((f) => f.toLowerCase() === field?.toLowerCase());
+      // Lỗi từng phần tử có thể có field dạng "technologies[0]"
+      const key = field?.toLowerCase().replace(/\[\d+\]$/, '');
+      const name = FIELDS.find((f) => f.toLowerCase() === key);
       if (name) errors[name] ??= error;
       else others.push(error);
     }

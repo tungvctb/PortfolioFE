@@ -87,7 +87,10 @@ export class ProjectsComponent implements OnInit {
     const isNew = !this.projects().some((p) => p.id === saved.id);
     this.formOpen.set(false);
     this.projects.update((list) =>
-      isNew ? [saved, ...list] : list.map((p) => (p.id === saved.id ? saved : p))
+      (isNew ? [saved, ...list] : list.map((p) => (p.id === saved.id ? saved : p))).sort(
+        // Cùng thứ tự với server: sortOrder tăng dần, rồi createdAt giảm dần
+        (a, b) => a.sortOrder - b.sortOrder || b.createdAt.localeCompare(a.createdAt)
+      )
     );
     this.notice.set({
       variant: 'success',
