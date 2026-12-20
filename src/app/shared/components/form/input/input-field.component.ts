@@ -17,12 +17,15 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
         [max]="max"
         [step]="step"
         [disabled]="disabled"
+        [attr.aria-invalid]="error || null"
+        [attr.aria-describedby]="hint ? hintId : null"
         [ngClass]="inputClasses"
         (input)="onInput($event)"
       />
 
       @if (hint) {
       <p class="mt-1.5 text-xs"
+        [attr.id]="hintId"
         [ngClass]="{
           'text-error-500': error,
           'text-success-500': success,
@@ -52,6 +55,11 @@ export class InputFieldComponent {
   @Input() className: string = '';
 
   @Output() valueChange = new EventEmitter<string | number>();
+
+  /** id của dòng gợi ý, để trình đọc màn hình đọc cùng ô. Ô không có id thì bỏ qua. */
+  get hintId(): string | null {
+    return this.id ? `${this.id}-hint` : null;
+  }
 
   get inputClasses(): string {
     let inputClasses = `h-11 w-full rounded-lg border appearance-none px-4 py-2.5 text-sm shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 ${this.className}`;

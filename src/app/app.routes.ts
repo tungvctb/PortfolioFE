@@ -45,12 +45,12 @@ export const routes: Routes = [
   {
     path:'signin',
     component:SignInComponent,
-    title:'Sign In | Portfolio'
+    title:'Đăng nhập | Portfolio'
   },
   {
     path:'signup',
     component:SignUpComponent,
-    title:'Sign Up | Portfolio'
+    title:'Đăng ký | Portfolio'
   },
   // error pages
   {

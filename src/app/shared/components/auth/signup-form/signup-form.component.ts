@@ -1,43 +1,24 @@
-
 import { Component } from '@angular/core';
-import { LabelComponent } from '../../form/label/label.component';
-import { CheckboxComponent } from '../../form/input/checkbox.component';
-import { InputFieldComponent } from '../../form/input/input-field.component';
-import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+import { InputFieldComponent } from '../../form/input/input-field.component';
+import { PasswordFieldComponent } from '../../form/input/password-field.component';
+import { LabelComponent } from '../../form/label/label.component';
+import { AlertComponent } from '../../ui/alert/alert.component';
+import { ButtonComponent } from '../../ui/button/button.component';
 
-
+// FormsModule chặn trình duyệt tự gửi form, tránh đưa mật khẩu lên URL
 @Component({
   selector: 'app-signup-form',
   imports: [
-    LabelComponent,
-    CheckboxComponent,
-    InputFieldComponent,
+    FormsModule,
     RouterModule,
-    FormsModule
-],
+    AlertComponent,
+    ButtonComponent,
+    InputFieldComponent,
+    LabelComponent,
+    PasswordFieldComponent,
+  ],
   templateUrl: './signup-form.component.html',
-  styles: ``
 })
-export class SignupFormComponent {
-
-  showPassword = false;
-  isChecked = false;
-
-  fname = '';
-  lname = '';
-  email = '';
-  password = '';
-
-  togglePasswordVisibility() {
-    this.showPassword = !this.showPassword;
-  }
-
-  onSignIn() {
-    console.log('First Name:', this.fname);
-    console.log('Last Name:', this.lname);
-    console.log('Email:', this.email);
-    console.log('Password:', this.password);
-    console.log('Remember Me:', this.isChecked);
-  }
-}
+export class SignupFormComponent {}
