@@ -93,6 +93,21 @@ export class AuthService {
     }
   }
 
+  /** Xin đặt lại mật khẩu. Trả câu thông báo của API, giống nhau dù email có hay không. */
+  async forgotPassword(email: string): Promise<string> {
+    const res = await firstValueFrom(
+      this.http.post<{ message: string }>(`${AUTH_URL}/forgot-password`, { email })
+    );
+    return res.message;
+  }
+
+  async resetPassword(email: string, token: string, newPassword: string): Promise<string> {
+    const res = await firstValueFrom(
+      this.http.post<{ message: string }>(`${AUTH_URL}/reset-password`, { email, token, newPassword })
+    );
+    return res.message;
+  }
+
   /** Đổi token mới. Nhiều request cùng gặp 401 chỉ gọi API một lần. */
   refresh(usedToken: string): Promise<string> {
     this.refreshing ??= this.withLock(() => this.doRefresh(usedToken)).finally(

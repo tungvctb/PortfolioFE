@@ -1,7 +1,11 @@
-import { Injector, afterNextRender } from '@angular/core';
+import { DestroyRef, Injector, afterNextRender } from '@angular/core';
 
-/** Focus sau khi Angular vẽ xong, để ô đã có dòng lỗi, aria-invalid và nút đã mở khóa lúc nhận focus. */
+/**
+ * Focus sau khi Angular vẽ xong, để ô đã có dòng lỗi, aria-invalid và nút đã mở khóa lúc nhận focus.
+ * Người dùng đã rời trang trong lúc chờ API thì bỏ qua: afterNextRender ném lỗi khi component đã bị hủy.
+ */
 export function focusAfterRender(injector: Injector, find: () => HTMLElement | null | undefined) {
+  if (injector.get(DestroyRef).destroyed) return;
   afterNextRender(() => find()?.focus(), { injector });
 }
 

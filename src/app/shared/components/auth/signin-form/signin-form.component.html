@@ -11,12 +11,13 @@
   <!-- id phải bind bằng [id], viết id="..." thì thẻ bọc ngoài cũng nhận id đó và label trỏ sai -->
   <form #formEl (ngSubmit)="submit()" class="space-y-6">
     <div>
-      <app-label for="signin-username">Tên đăng nhập <span class="text-error-500">*</span></app-label>
+      <app-label for="signin-username">Tên đăng nhập <span class="text-error-500" aria-hidden="true">*</span></app-label>
       <app-input-field
         [id]="'signin-username'"
         name="username"
         autocomplete="username"
         placeholder="Nhập tên đăng nhập"
+        [required]="true"
         [value]="form().username"
         (valueChange)="setField('username', $event)"
         [error]="!!errors().username"
@@ -25,12 +26,13 @@
     </div>
 
     <div>
-      <app-label for="signin-password">Mật khẩu <span class="text-error-500">*</span></app-label>
+      <app-label for="signin-password">Mật khẩu <span class="text-error-500" aria-hidden="true">*</span></app-label>
       <app-password-field
         [id]="'signin-password'"
         name="password"
         autocomplete="current-password"
         placeholder="Nhập mật khẩu"
+        [required]="true"
         [value]="form().password"
         (valueChange)="setField('password', $event)"
         [error]="!!errors().password"
@@ -38,8 +40,10 @@
       />
     </div>
 
-    <!-- Bọc trong div: thẻ app-checkbox là inline nên không nhận khoảng cách của space-y -->
-    <div><app-checkbox [(checked)]="remember" label="Giữ đăng nhập" /></div>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <app-checkbox [(checked)]="remember" label="Giữ đăng nhập" />
+      <a routerLink="/forgot-password" class="text-sm text-brand-500 hover:text-brand-600 dark:text-brand-400">Quên mật khẩu?</a>
+    </div>
 
     @if (formError()) {
     <div role="alert" class="wrap-anywhere">
