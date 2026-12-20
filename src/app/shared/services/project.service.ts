@@ -8,10 +8,17 @@ export interface Project {
   title: string;
   description: string;
   githubUrl: string;
+  demoUrl: string;
+  technologies: string[];
+  sortOrder: number;
+  isPublished: boolean;
   createdAt: string;
 }
 
-export type ProjectInput = Pick<Project, 'title' | 'description' | 'githubUrl'>;
+export type ProjectInput = Pick<
+  Project,
+  'title' | 'description' | 'githubUrl' | 'demoUrl' | 'technologies' | 'sortOrder' | 'isPublished'
+>;
 
 const PROJECTS_URL = `${environment.apiUrl}/projects`;
 
@@ -19,7 +26,13 @@ const PROJECTS_URL = `${environment.apiUrl}/projects`;
 export class ProjectService {
   private readonly http = inject(HttpClient);
 
+  /** Trang quản lý: mọi project kể cả nháp (cần quyền projects.read). */
   getAll(): Promise<Project[]> {
+    return firstValueFrom(this.http.get<Project[]>(`${PROJECTS_URL}/admin`));
+  }
+
+  /** Công khai: chỉ project đang hiện. */
+  getPublished(): Promise<Project[]> {
     return firstValueFrom(this.http.get<Project[]>(PROJECTS_URL));
   }
 

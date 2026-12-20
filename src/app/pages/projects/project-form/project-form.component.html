@@ -54,6 +54,76 @@
           [disabled]="saving()"
         />
       </div>
+
+      <div>
+        <app-label for="project-demoUrl">Link demo</app-label>
+        <app-input-field
+          [id]="'project-demoUrl'"
+          name="demoUrl"
+          type="url"
+          placeholder="https://ten-project.vercel.app"
+          [value]="form().demoUrl"
+          (valueChange)="setField('demoUrl', $event)"
+          [error]="!!errors().demoUrl"
+          [hint]="errors().demoUrl"
+          [disabled]="saving()"
+        />
+      </div>
+
+      <div>
+        <app-label for="project-technologies">Công nghệ</app-label>
+        <app-input-field
+          [id]="'project-technologies'"
+          name="technologies"
+          placeholder="Angular, .NET, PostgreSQL"
+          [value]="form().technologies"
+          (valueChange)="setField('technologies', $event)"
+          [error]="!!errors().technologies"
+          [hint]="errors().technologies ?? 'Ngăn cách bằng dấu phẩy, tối đa 20 công nghệ.'"
+          [disabled]="saving()"
+        />
+      </div>
+
+      <div>
+        <app-label for="project-sortOrder">Thứ tự</app-label>
+        <app-input-field
+          [id]="'project-sortOrder'"
+          name="sortOrder"
+          type="number"
+          min="0"
+          max="100000"
+          [step]="1"
+          [value]="form().sortOrder"
+          (valueChange)="setField('sortOrder', $event)"
+          [error]="!!errors().sortOrder"
+          [hint]="errors().sortOrder ?? 'Số nhỏ hiện trước, từ 0 đến 100000.'"
+          [disabled]="saving()"
+        />
+      </div>
+
+      <div>
+        <label for="project-isPublished" class="flex items-center gap-3 text-sm font-medium text-gray-700 cursor-pointer select-none dark:text-gray-400">
+          <input
+            id="project-isPublished"
+            name="isPublished"
+            type="checkbox"
+            role="switch"
+            class="w-4 h-4 rounded accent-brand-500 shrink-0"
+            [checked]="form().isPublished"
+            [disabled]="saving()"
+            [attr.aria-describedby]="'project-isPublished-hint'"
+            (change)="setPublished($any($event.target).checked)"
+          />
+          Hiện công khai
+        </label>
+        <p
+          id="project-isPublished-hint"
+          class="mt-1.5 text-xs"
+          [class]="errors().isPublished ? 'text-error-500' : 'text-gray-500'"
+        >
+          {{ errors().isPublished ?? 'Tắt = nháp, chỉ bạn thấy.' }}
+        </p>
+      </div>
     </div>
 
     @if (formError()) {
