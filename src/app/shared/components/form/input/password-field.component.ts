@@ -15,6 +15,7 @@ import { InputFieldComponent } from './input-field.component';
         [placeholder]="placeholder"
         [autocomplete]="autocomplete"
         [value]="value"
+        [required]="required"
         (valueChange)="valueChange.emit('' + $event)"
         [error]="error"
         [hint]="hint"
@@ -41,6 +42,7 @@ export class PasswordFieldComponent {
   @Input() placeholder = '';
   @Input() autocomplete: 'current-password' | 'new-password' = 'current-password';
   @Input() value = '';
+  @Input() required = false;
   @Input() error = false;
   @Input() hint?: string;
 

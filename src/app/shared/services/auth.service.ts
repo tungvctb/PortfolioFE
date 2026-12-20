@@ -65,6 +65,11 @@ export class AuthService {
     this.save(session, remember ? localStorage : sessionStorage);
   }
 
+  /** Tạo tài khoản, không tự đăng nhập. */
+  async register(body: { username: string; email: string; password: string; fullName: string }): Promise<void> {
+    await firstValueFrom(this.http.post(`${AUTH_URL}/register`, body));
+  }
+
   async logout(): Promise<void> {
     let session = readSession();
     this.clear();

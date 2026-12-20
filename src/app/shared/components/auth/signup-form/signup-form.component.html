@@ -14,35 +14,70 @@
     <h1 class="mb-2 font-semibold text-gray-800 text-title-sm dark:text-white/90 sm:text-title-md">
       Đăng ký
     </h1>
+    @if (!done()) {
     <p class="text-sm text-gray-500 dark:text-gray-400">
       Nhập thông tin để tạo tài khoản.
     </p>
+    }
   </div>
 
-  <!-- Chưa nối API: báo rõ và khóa nút gửi -->
-  <app-alert variant="info" title="Chưa mở đăng ký" message="Hiện chưa thể tạo tài khoản ở trang này." />
+  <!-- Không hiện message của API vì câu đó nhắc kiểm tra email, trong khi hệ thống chưa gửi email -->
+  @if (done()) {
+  <!-- tabindex="-1" để nhận focus sau khi gửi, tránh focus rơi về body và để trình đọc màn hình đọc thông báo -->
+  <div id="signup-done" role="status" tabindex="-1" aria-labelledby="signup-done-message"
+    class="space-y-5 group wrap-anywhere focus:outline-none">
+    <!-- Bọc trong div: thẻ app-alert là inline nên không nhận khoảng cách của space-y.
+         Viền focus vẽ vào trong khung thông báo vì phần tràn ra ngoài bị khung trang cắt mất -->
+    <div id="signup-done-message"
+      class="rounded-xl group-focus:outline-2 group-focus:-outline-offset-2 group-focus:outline-brand-500 dark:group-focus:outline-brand-400">
+      <app-alert variant="success" title="Đã tạo tài khoản"
+        message="Tài khoản mới chưa có quyền quản trị. Hãy nhờ quản trị viên cấp quyền, sau đó đăng nhập để sử dụng." />
+    </div>
+    <a routerLink="/signin"
+      class="inline-flex items-center justify-center w-full px-4 py-3 text-sm font-medium text-white rounded-lg bg-brand-500 shadow-theme-xs hover:bg-brand-600">
+      Sang trang đăng nhập
+    </a>
+  </div>
+  } @else {
+  <!-- id phải bind bằng [id], viết id="..." thì thẻ bọc ngoài cũng nhận id đó và label trỏ sai -->
+  <form #formEl (ngSubmit)="submit()" class="space-y-5">
+    <div>
+      <app-label for="signup-username">Tên đăng nhập <span class="text-error-500" aria-hidden="true">*</span></app-label>
+      <app-input-field [id]="'signup-username'" name="username" autocomplete="username" placeholder="Nhập tên đăng nhập"
+        [required]="true" [value]="form().username" (valueChange)="setField('username', $event)"
+        [error]="!!errors().username" [hint]="errors().username" />
+    </div>
+    <div>
+      <app-label for="signup-fullname">Họ tên <span class="text-error-500" aria-hidden="true">*</span></app-label>
+      <app-input-field [id]="'signup-fullname'" name="fullName" autocomplete="name" placeholder="Nhập họ tên"
+        [required]="true" [value]="form().fullName" (valueChange)="setField('fullName', $event)"
+        [error]="!!errors().fullName" [hint]="errors().fullName" />
+    </div>
+    <div>
+      <app-label for="signup-email">Email <span class="text-error-500" aria-hidden="true">*</span></app-label>
+      <app-input-field [id]="'signup-email'" type="email" name="email" autocomplete="email" placeholder="Nhập email"
+        [required]="true" [value]="form().email" (valueChange)="setField('email', $event)"
+        [error]="!!errors().email" [hint]="errors().email" />
+    </div>
+    <div>
+      <app-label for="signup-password">Mật khẩu <span class="text-error-500" aria-hidden="true">*</span></app-label>
+      <app-password-field [id]="'signup-password'" name="password" autocomplete="new-password" placeholder="Nhập mật khẩu"
+        [required]="true" [value]="form().password" (valueChange)="setField('password', $event)"
+        [error]="!!errors().password"
+        [hint]="errors().password || 'Từ 8 tới 72 ký tự, có ít nhất một chữ cái và một chữ số.'" />
+    </div>
 
-  <form class="mt-5 space-y-5">
-    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-      <div>
-        <app-label for="signup-lname">Họ <span class="text-error-500">*</span></app-label>
-        <app-input-field [id]="'signup-lname'" name="lname" autocomplete="family-name" placeholder="Nhập họ" />
-      </div>
-      <div>
-        <app-label for="signup-fname">Tên <span class="text-error-500">*</span></app-label>
-        <app-input-field [id]="'signup-fname'" name="fname" autocomplete="given-name" placeholder="Nhập tên" />
-      </div>
+    @if (formError()) {
+    <div role="alert" class="wrap-anywhere">
+      <app-alert variant="error" title="Chưa đăng ký được" [message]="formError()" />
     </div>
-    <div>
-      <app-label for="signup-email">Email <span class="text-error-500">*</span></app-label>
-      <app-input-field [id]="'signup-email'" type="email" name="email" autocomplete="email" placeholder="Nhập email" />
-    </div>
-    <div>
-      <app-label for="signup-password">Mật khẩu <span class="text-error-500">*</span></app-label>
-      <app-password-field [id]="'signup-password'" name="password" autocomplete="new-password" placeholder="Nhập mật khẩu" />
-    </div>
-    <app-button type="submit" className="w-full" size="sm" [disabled]="true">Đăng ký</app-button>
+    }
+
+    <app-button type="submit" className="w-full" size="sm" [disabled]="loading()">
+      {{ loading() ? 'Đang đăng ký...' : 'Đăng ký' }}
+    </app-button>
   </form>
+  }
 
   <p class="mt-5 text-sm font-normal text-center text-gray-700 dark:text-gray-400 sm:text-start">
     Đã có tài khoản?
