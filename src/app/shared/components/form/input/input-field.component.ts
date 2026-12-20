@@ -30,7 +30,7 @@ import { Component, ElementRef, Input, OnChanges, Output, EventEmitter, SimpleCh
         [ngClass]="{
           'text-error-500': error,
           'text-success-500': success,
-          'text-gray-500': !error && !success
+          'text-gray-500 dark:text-gray-400': !error && !success
         }">
         {{ hint }}
       </p>

@@ -1,6 +1,6 @@
-import { Component, ElementRef, Injector, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, Injector, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule, UrlSerializer, UrlTree } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
 import { apiErrorMessage } from '../../../utils/api-error';
 import { focusAfterRender, restoreSubmitFocus } from '../../../utils/focus';
@@ -12,6 +12,8 @@ import { AlertComponent } from '../../ui/alert/alert.component';
 import { ButtonComponent } from '../../ui/button/button.component';
 
 type Field = 'username' | 'password';
+
+const AUTH_PAGES = ['signin', 'signup', 'forgot-password', 'reset-password'];
 
 @Component({
   selector: 'app-signin-form',
@@ -31,7 +33,9 @@ export class SigninFormComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly urlSerializer = inject(UrlSerializer);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly formEl = viewChild<ElementRef<HTMLFormElement>>('formEl');
 
   readonly form = signal<Record<Field, string>>({ username: '', password: '' });
@@ -64,14 +68,30 @@ export class SigninFormComponent {
     this.loading.set(true);
     try {
       await this.auth.login(username, password, this.remember());
-      // Chỉ quay lại đường dẫn trong app, trừ chính trang đăng nhập/đăng ký. Còn lại vào khu admin
-      const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') ?? '';
-      await this.router.navigateByUrl(/^\/(?![\/\\]|(signin|signup)([\/?#;]|$))/.test(returnUrl) ? returnUrl : '/admin');
+      // Đã sang trang khác trong lúc chờ: phiên vẫn được lưu nhưng không kéo người dùng khỏi trang đó
+      if (this.destroyRef.destroyed) return;
+      await this.router.navigateByUrl(this.safeReturnUrl() ?? '/admin');
     } catch (err) {
       this.formError.set(apiErrorMessage(err));
       restoreSubmitFocus(this.injector, () => this.formEl()?.nativeElement);
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  /**
+   * Chỉ nhận đường dẫn trong app, trừ các trang auth. So đoạn đầu sau khi giải mã %xx, để /%73ignin không lọt qua.
+   * Không dùng router.parseUrl: URL hỏng (/%) thì hàm đó in cảnh báo ra console và trả về '/' thay vì ném lỗi.
+   */
+  private safeReturnUrl(): UrlTree | null {
+    const url = this.route.snapshot.queryParamMap.get('returnUrl') ?? '';
+    if (!/^\/(?![\/\\])/.test(url)) return null;
+    try {
+      const tree = this.urlSerializer.parse(url);
+      const first = tree.root.children['primary']?.segments[0]?.path ?? '';
+      return AUTH_PAGES.includes(first) ? null : tree;
+    } catch {
+      return null;
     }
   }
 }

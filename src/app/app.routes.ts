@@ -52,6 +52,16 @@ export const routes: Routes = [
     component:SignUpComponent,
     title:'Đăng ký | Portfolio'
   },
+  {
+    path:'forgot-password',
+    loadComponent:() => import('./pages/auth-pages/forgot-password/forgot-password.component').then((m) => m.ForgotPasswordComponent),
+    title:'Quên mật khẩu | Portfolio'
+  },
+  {
+    path:'reset-password',
+    loadComponent:() => import('./pages/auth-pages/reset-password/reset-password.component').then((m) => m.ResetPasswordComponent),
+    title:'Đặt lại mật khẩu | Portfolio'
+  },
   // error pages
   {
     path:'**',
