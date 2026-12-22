@@ -1,0 +1,101 @@
+<div class="flex min-h-screen flex-col bg-white text-gray-800 dark:bg-gray-900 dark:text-white/90">
+  <a
+    href="#main"
+    (click)="skipToMain($event, main)"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-brand-500 focus:px-4 focus:py-2 focus:text-white"
+    >Bỏ qua, đến nội dung chính</a
+  >
+
+  <header class="border-b border-gray-200 dark:border-gray-800">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <a
+        routerLink="/"
+        class="rounded text-lg font-semibold break-all focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none"
+        >{{ siteName }}</a
+      >
+
+      <nav aria-label="Điều hướng chính" class="hidden items-center gap-1 sm:flex">
+        <a
+          routerLink="/"
+          routerLinkActive="text-brand-600 dark:text-brand-400"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="rounded-lg px-3 py-2 text-sm font-medium hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none dark:hover:bg-white/5"
+          >Giới thiệu</a
+        >
+        <a
+          routerLink="/projects"
+          routerLinkActive="text-brand-600 dark:text-brand-400"
+          ariaCurrentWhenActive="page"
+          class="rounded-lg px-3 py-2 text-sm font-medium hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none dark:hover:bg-white/5"
+          >Project</a
+        >
+        @if (auth.isLoggedIn()) {
+          <a
+            routerLink="/admin"
+            class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:outline-none"
+            >Quản trị</a
+          >
+        } @else {
+          <a
+            routerLink="/signin"
+            class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:outline-none"
+            >Đăng nhập</a
+          >
+        }
+        <app-theme-toggle-button />
+      </nav>
+
+      <div class="flex items-center gap-2 sm:hidden">
+        <app-theme-toggle-button />
+        <button
+          type="button"
+          #menuButton
+          (click)="toggleMenu()"
+          [attr.aria-expanded]="menuOpen()"
+          aria-controls="mobile-menu"
+          [attr.aria-label]="menuOpen() ? 'Đóng menu' : 'Mở menu'"
+          class="flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 text-gray-600 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none dark:border-gray-800 dark:text-gray-400 dark:hover:bg-gray-800"
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            @if (menuOpen()) {
+              <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            } @else {
+              <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            }
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    @if (menuOpen()) {
+      <nav id="mobile-menu" aria-label="Điều hướng chính (di động)" class="border-t border-gray-200 px-4 py-2 sm:hidden dark:border-gray-800">
+        <ul class="flex flex-col">
+          <li>
+            <a routerLink="/" routerLinkActive="text-brand-600 dark:text-brand-400" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" class="block rounded-lg px-3 py-3 text-sm font-medium hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none dark:hover:bg-white/5">Giới thiệu</a>
+          </li>
+          <li>
+            <a routerLink="/projects" routerLinkActive="text-brand-600 dark:text-brand-400" ariaCurrentWhenActive="page" class="block rounded-lg px-3 py-3 text-sm font-medium hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none dark:hover:bg-white/5">Project</a>
+          </li>
+          <li>
+            @if (auth.isLoggedIn()) {
+              <a routerLink="/admin" class="block rounded-lg px-3 py-3 text-sm font-medium hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none dark:hover:bg-white/5">Quản trị</a>
+            } @else {
+              <a routerLink="/signin" class="block rounded-lg px-3 py-3 text-sm font-medium hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none dark:hover:bg-white/5">Đăng nhập</a>
+            }
+          </li>
+        </ul>
+      </nav>
+    }
+  </header>
+
+  <main id="main" #main tabindex="-1" class="mx-auto w-full max-w-5xl min-w-0 flex-1 px-4 py-8 outline-none sm:px-6 sm:py-12">
+    <router-outlet />
+  </main>
+
+  <footer class="border-t border-gray-200 dark:border-gray-800">
+    <div class="mx-auto max-w-5xl px-4 py-6 text-sm text-gray-600 sm:px-6 dark:text-gray-400">
+      © {{ year }} {{ siteName }}
+    </div>
+  </footer>
+</div>
