@@ -1,0 +1,98 @@
+<app-modal
+  [isOpen]="true"
+  (close)="cancel()"
+  className="m-4 max-h-[calc(100dvh-2rem)] max-w-[560px] overflow-y-auto p-5 sm:p-8"
+>
+  <div
+    id="roles-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="roles-dialog-title"
+    class="outline-hidden wrap-anywhere"
+  >
+    <h3 id="roles-dialog-title" class="pr-12 mb-1 text-lg font-medium text-gray-800 dark:text-white/90">
+      Gán role
+    </h3>
+    <p class="mb-5 text-sm text-gray-500 dark:text-gray-400">
+      Người dùng: <strong class="font-medium text-gray-800 dark:text-white/90">{{ user().username }}</strong>
+    </p>
+
+    @if (loading()) {
+    <p role="status" class="py-8 text-sm text-center text-gray-500 dark:text-gray-400">Đang tải...</p>
+    } @else if (loadError()) {
+    <div role="alert" class="space-y-4">
+      <app-alert variant="error" title="Không tải được dữ liệu" [message]="loadError()" />
+      <app-button size="sm" variant="outline" (btnClick)="load()">Thử lại</app-button>
+    </div>
+    } @else {
+    @if (error()) {
+    <div role="alert" class="mb-4">
+      <app-alert variant="error" title="Chưa lưu được" [message]="error()" />
+    </div>
+    }
+
+    <fieldset class="min-w-0 space-y-3" [disabled]="saving()">
+      <legend class="sr-only">Role của người dùng</legend>
+      @for (role of roles(); track role.id) {
+      <div class="rounded-xl border border-gray-200 p-3 dark:border-gray-800" [class.opacity-60]="locked(role)">
+        <div class="flex items-start gap-3">
+          <input
+            type="checkbox"
+            [id]="'role-' + role.id"
+            [checked]="selected().includes(role.id)"
+            [disabled]="locked(role)"
+            (change)="toggle(role, $any($event.target).checked)"
+            class="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded-md accent-brand-500 disabled:cursor-not-allowed"
+          />
+          <div class="min-w-0 flex-1">
+            <label [for]="'role-' + role.id" class="block text-sm font-medium text-gray-800 cursor-pointer dark:text-white/90">
+              {{ role.name }}
+            </label>
+            @if (role.description) {
+            <p class="mt-0.5 text-theme-xs text-gray-500 dark:text-gray-400">{{ role.description }}</p>
+            }
+            @if (role.permissions.length) {
+            <p class="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">
+              Quyền: {{ role.permissions.join(', ') }}
+            </p>
+            }
+            @if (!role.canAssign) {
+            <p class="mt-1 text-theme-xs text-warning-600 dark:text-orange-400">
+              Bạn không thể cấp hoặc gỡ role này vì nó có quyền bạn không có.
+            </p>
+            } @else if (user().isProtected && role.code === 'admin') {
+            <p class="mt-1 text-theme-xs text-warning-600 dark:text-orange-400">
+              Không thể gỡ role Admin của tài khoản hệ thống.
+            </p>
+            }
+          </div>
+        </div>
+      </div>
+      } @empty {
+      <p class="py-4 text-sm text-center text-gray-500 dark:text-gray-400">Chưa có role nào để gán.</p>
+      }
+    </fieldset>
+
+    @if (grantsAdmin()) {
+    <div role="alert" class="mt-4">
+      <app-alert
+        variant="warning"
+        title="Cấp role Admin"
+        message="Người này sẽ có toàn quyền, gồm cả quyền khóa và xóa người khác."
+      />
+    </div>
+    }
+
+    <p class="mt-4 text-theme-xs text-gray-500 dark:text-gray-400">
+      Người này có quyền mới sau tối đa 15 phút, hoặc ngay khi đăng nhập lại.
+    </p>
+
+    <div class="flex items-center justify-end gap-3 mt-6">
+      <app-button size="sm" variant="outline" [disabled]="saving()" (btnClick)="cancel()">Hủy</app-button>
+      <app-button size="sm" [disabled]="saving() || !dirty()" (btnClick)="save()">
+        {{ saving() ? 'Đang lưu...' : 'Lưu' }}
+      </app-button>
+    </div>
+    }
+  </div>
+</app-modal>

@@ -1,0 +1,116 @@
+import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { AlertComponent } from '../../../shared/components/ui/alert/alert.component';
+import { ButtonComponent } from '../../../shared/components/ui/button/button.component';
+import { ModalComponent } from '../../../shared/components/ui/modal/modal.component';
+import { RoleOption, UserDetail, UserListItem, UserService } from '../../../shared/services/user.service';
+import { apiErrorMessage, isNotFound } from '../../../shared/utils/api-error';
+
+const ADMIN_CODE = 'admin';
+
+function isConflict(err: unknown): boolean {
+  return typeof err === 'object' && err !== null && (err as { status?: number }).status === 409;
+}
+
+@Component({
+  selector: 'app-user-roles-form',
+  imports: [AlertComponent, ButtonComponent, ModalComponent],
+  templateUrl: './user-roles-form.component.html',
+})
+export class UserRolesFormComponent implements OnInit {
+  private readonly userService = inject(UserService);
+
+  readonly user = input.required<UserListItem>();
+  readonly saved = output<UserDetail>();
+  /** User không còn tồn tại (404). */
+  readonly notFound = output<UserListItem>();
+  readonly closed = output<void>();
+
+  readonly loading = signal(true);
+  readonly loadError = signal('');
+  readonly saving = signal(false);
+  readonly error = signal('');
+
+  readonly roles = signal<RoleOption[]>([]);
+  /** Role của user lúc mở hộp thoại (gửi làm expectedRoleIds). */
+  readonly original = signal<string[]>([]);
+  readonly selected = signal<string[]>([]);
+
+  readonly grantsAdmin = computed(() => {
+    const admin = this.roles().find((r) => r.code === ADMIN_CODE);
+    return !!admin && this.selected().includes(admin.id) && !this.original().includes(admin.id);
+  });
+
+  readonly dirty = computed(() => {
+    const a = [...this.original()].sort().join();
+    const b = [...this.selected()].sort().join();
+    return a !== b;
+  });
+
+  ngOnInit() {
+    this.load();
+  }
+
+  async load(keepError = false) {
+    this.loading.set(true);
+    this.loadError.set('');
+    if (!keepError) this.error.set('');
+    try {
+      const [detail, roles] = await Promise.all([
+        this.userService.get(this.user().id),
+        this.userService.roles(),
+      ]);
+      this.roles.set(roles);
+      this.original.set(detail.roles.map((r) => r.id));
+      this.selected.set(detail.roles.map((r) => r.id));
+    } catch (err) {
+      if (isNotFound(err)) {
+        this.notFound.emit(this.user());
+      } else {
+        this.loadError.set(apiErrorMessage(err));
+      }
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  /** Ô role bị khóa: role không cấp được, hoặc Admin của tài khoản hệ thống. */
+  locked(role: RoleOption): boolean {
+    return !role.canAssign || (this.user().isProtected && role.code === ADMIN_CODE);
+  }
+
+  toggle(role: RoleOption, checked: boolean) {
+    if (this.locked(role) || this.saving()) return;
+    this.selected.update((ids) => {
+      const without = ids.filter((id) => id !== role.id);
+      return checked ? [...without, role.id] : without;
+    });
+  }
+
+  async save() {
+    if (this.saving() || this.loading() || this.loadError()) return;
+
+    this.saving.set(true);
+    this.error.set('');
+    try {
+      const detail = await this.userService.setRoles(this.user().id, this.selected(), this.original());
+      this.saved.emit(detail);
+    } catch (err) {
+      if (isNotFound(err)) {
+        this.notFound.emit(this.user());
+      } else if (isConflict(err)) {
+        const message = apiErrorMessage(err);
+        this.error.set(message);
+        // Chỉ khi role vừa bị người khác đổi mới tải lại bản mới. 409 khác (tự thao tác, tài khoản bảo vệ, hết Admin) giữ nguyên lựa chọn
+        if (message.includes('vừa được người khác đổi')) await this.load(true);
+      } else {
+        this.error.set(apiErrorMessage(err));
+      }
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  cancel() {
+    if (!this.saving()) this.closed.emit();
+  }
+}
