@@ -51,6 +51,11 @@ export const routes: Routes = [
         component:ProjectsComponent,
         title:'Project | Portfolio'
       },
+      {
+        path:'users',
+        loadComponent:() => import('./pages/users/users.component').then((m) => m.UsersComponent),
+        title:'Quản lý user | Portfolio'
+      },
     ]
   },
   // auth pages
