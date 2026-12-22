@@ -48,7 +48,9 @@ export class AuthService {
       if (e.key !== STORAGE_KEY && e.key !== null) return;
       const wasLoggedIn = this.isLoggedIn();
       this.session.set(readSession());
-      if (wasLoggedIn && !this.isLoggedIn()) this.router.navigateByUrl('/signin');
+      if (wasLoggedIn && !this.isLoggedIn() && this.router.url.startsWith('/admin')) {
+        this.router.navigateByUrl('/signin');
+      }
     });
   }
 
@@ -133,7 +135,10 @@ export class AuthService {
       // Chỉ đăng xuất khi server từ chối token, không phải khi mất mạng
       if (err instanceof HttpErrorResponse && (err.status === 400 || err.status === 401)) {
         this.clear();
-        this.router.navigate(['/signin'], { queryParams: { returnUrl: this.router.url } });
+        // Trang công khai giữ nguyên, chỉ khu admin mới bị chuyển sang đăng nhập
+        if (this.router.url.startsWith('/admin')) {
+          this.router.navigate(['/signin'], { queryParams: { returnUrl: this.router.url } });
+        }
       }
       throw err;
     }

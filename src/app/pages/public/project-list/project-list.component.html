@@ -1,0 +1,18 @@
+<h1 class="mb-6 text-3xl font-bold">Project</h1>
+
+@if (loading()) {
+  <p role="status" class="text-sm text-gray-600 dark:text-gray-400">Đang tải...</p>
+} @else if (error()) {
+  <div role="alert" class="rounded-xl border border-error-200 bg-error-50 p-4 text-sm text-error-700 dark:border-error-500/30 dark:bg-error-500/15 dark:text-error-400">
+    <p>Không tải được danh sách project.</p>
+    <button type="button" (click)="load()" class="mt-2 rounded-lg border border-current px-3 py-1.5 font-medium focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none">Thử lại</button>
+  </div>
+} @else if (!projects().length) {
+  <p class="text-sm text-gray-600 dark:text-gray-400">Chưa có project nào.</p>
+} @else {
+  <div class="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    @for (p of projects(); track p.id) {
+      <app-project-card [project]="p" />
+    }
+  </div>
+}

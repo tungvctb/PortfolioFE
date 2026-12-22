@@ -36,6 +36,11 @@ export class ProjectService {
     return firstValueFrom(this.http.get<Project[]>(PROJECTS_URL));
   }
 
+  /** Công khai: một project đang hiện. 404 nếu không có hoặc đang nháp. */
+  getById(id: string): Promise<Project> {
+    return firstValueFrom(this.http.get<Project>(`${PROJECTS_URL}/${encodeURIComponent(id)}`));
+  }
+
   create(input: ProjectInput): Promise<Project> {
     return firstValueFrom(this.http.post<Project>(PROJECTS_URL, input));
   }

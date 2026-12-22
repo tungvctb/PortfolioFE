@@ -10,17 +10,29 @@ import { ProjectsComponent } from './pages/projects/projects.component';
 // Các trang mẫu của template (dashboard bán hàng, calendar, profile, form, bảng, biểu đồ,
 // UI elements, invoice, blank) không còn route. File component vẫn nằm trong src/app/pages để tham khảo.
 export const routes: Routes = [
-  // Đường dẫn gốc dành cho trang công khai (sẽ làm sau). Tạm thời chuyển vào khu admin.
+  // Trang công khai: không qua authGuard
   {
     path:'',
-    pathMatch:'full',
-    redirectTo:'admin'
-  },
-  // Địa chỉ cũ của trang Project
-  {
-    path:'projects',
-    pathMatch:'full',
-    redirectTo:'admin/projects'
+    loadComponent:() => import('./pages/public/layout/public-layout.component').then((m) => m.PublicLayoutComponent),
+    children:[
+      {
+        path:'',
+        pathMatch:'full',
+        loadComponent:() => import('./pages/public/home/home.component').then((m) => m.HomeComponent),
+        title:'Giới thiệu | Portfolio'
+      },
+      {
+        path:'projects',
+        pathMatch:'full',
+        loadComponent:() => import('./pages/public/project-list/project-list.component').then((m) => m.ProjectListComponent),
+        title:'Project | Portfolio'
+      },
+      {
+        path:'projects/:id',
+        loadComponent:() => import('./pages/public/project-detail/project-detail.component').then((m) => m.ProjectDetailComponent),
+        title:'Chi tiết project | Portfolio'
+      },
+    ]
   },
   // khu admin: phải đăng nhập
   {

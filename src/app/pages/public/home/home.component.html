@@ -1,0 +1,35 @@
+<section class="mb-12">
+  <h1 class="text-3xl font-bold break-words sm:text-4xl">{{ info.headline }}</h1>
+  <p class="mt-4 max-w-2xl text-base break-words text-gray-600 dark:text-gray-400">{{ info.intro }}</p>
+  <a
+    routerLink="/projects"
+    class="mt-6 inline-block rounded-lg bg-brand-500 px-5 py-3 text-sm font-medium text-white hover:bg-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:outline-none"
+    >Xem các project</a
+  >
+</section>
+
+<section aria-labelledby="featured-title">
+  <div class="mb-4 flex items-center justify-between gap-3">
+    <h2 id="featured-title" class="text-xl font-semibold">Project nổi bật</h2>
+    @if (featured().length) {
+      <a routerLink="/projects" class="rounded text-sm font-medium text-brand-600 hover:underline focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none dark:text-brand-400">Xem tất cả</a>
+    }
+  </div>
+
+  @if (loading()) {
+    <p role="status" class="text-sm text-gray-600 dark:text-gray-400">Đang tải...</p>
+  } @else if (error()) {
+    <div role="alert" class="rounded-xl border border-error-200 bg-error-50 p-4 text-sm text-error-700 dark:border-error-500/30 dark:bg-error-500/15 dark:text-error-400">
+      <p>Không tải được danh sách project.</p>
+      <button type="button" (click)="load()" class="mt-2 rounded-lg border border-current px-3 py-1.5 font-medium focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none">Thử lại</button>
+    </div>
+  } @else if (!featured().length) {
+    <p class="text-sm text-gray-600 dark:text-gray-400">Chưa có project nào.</p>
+  } @else {
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      @for (p of featured(); track p.id) {
+        <app-project-card [project]="p" />
+      }
+    </div>
+  }
+</section>
