@@ -32,6 +32,12 @@
     <ul class="divide-y divide-gray-100 dark:divide-gray-800">
       @for (project of projects(); track project.id) {
       <li class="flex items-start gap-3 px-4 py-4 sm:gap-6 sm:px-6">
+        <!-- Khung cố định để danh sách không giật; ảnh lỗi thì ẩn ảnh, khung trống còn lại -->
+        <div class="w-16 h-12 overflow-hidden bg-gray-100 rounded-md sm:w-20 sm:h-14 shrink-0 dark:bg-white/5">
+          @if (project.imageUrl) {
+          <img [src]="project.imageUrl" alt="" loading="lazy" class="object-cover w-full h-full" (error)="$any($event.target).hidden = true" />
+          }
+        </div>
         <div class="flex-1 min-w-0 wrap-anywhere">
           <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h4 class="text-sm font-medium text-gray-800 dark:text-white/90">{{ project.title }}</h4>
@@ -125,6 +131,7 @@
 @if (formOpen()) {
 <app-project-form
   [project]="editing()"
+  [canEditImage]="canUpdate()"
   (saved)="onSaved($event)"
   (notFound)="onEditNotFound($event)"
   (closed)="formOpen.set(false)"

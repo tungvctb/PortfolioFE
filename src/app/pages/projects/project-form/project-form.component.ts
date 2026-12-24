@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output, inject, signal } from '
 import { FormsModule } from '@angular/forms';
 import { InputFieldComponent } from '../../../shared/components/form/input/input-field.component';
 import { TextAreaComponent } from '../../../shared/components/form/input/text-area.component';
+import { ImagePickerComponent, ImageSelection } from '../../../shared/components/form/image-picker/image-picker.component';
 import { LabelComponent } from '../../../shared/components/form/label/label.component';
 import { AlertComponent } from '../../../shared/components/ui/alert/alert.component';
 import { ButtonComponent } from '../../../shared/components/ui/button/button.component';
@@ -47,6 +48,7 @@ const MAX_SORT_ORDER = 100000;
     FormsModule,
     AlertComponent,
     ButtonComponent,
+    ImagePickerComponent,
     InputFieldComponent,
     LabelComponent,
     ModalComponent,
@@ -59,6 +61,9 @@ export class ProjectFormComponent implements OnInit {
 
   /** null = thêm mới. */
   @Input() project: Project | null = null;
+
+  /** Có quyền projects.update thì mới đổi được ảnh (PUT/DELETE ảnh cần quyền này). */
+  @Input() canEditImage = false;
 
   @Output() saved = new EventEmitter<Project>();
   @Output() notFound = new EventEmitter<Project>();
@@ -79,6 +84,13 @@ export class ProjectFormComponent implements OnInit {
   readonly errors = signal<FieldErrors>({});
   readonly formError = signal('');
   readonly saving = signal(false);
+
+  readonly imageSelection = signal<ImageSelection>({ file: null, remove: false });
+  /** null = không đang tải ảnh. */
+  readonly imageProgress = signal<number | null>(null);
+  readonly imageError = signal('');
+  /** Project đã lưu nhưng ảnh chưa lên: đóng form thì vẫn báo trang cha. */
+  private pendingSaved: Project | null = null;
 
   ngOnInit() {
     this.target = this.project;
@@ -107,8 +119,16 @@ export class ProjectFormComponent implements OnInit {
     this.errors.update((errors) => ({ ...errors, isPublished: undefined }));
   }
 
+  onImageChange(selection: ImageSelection) {
+    this.imageSelection.set(selection);
+    this.imageError.set('');
+  }
+
   close() {
-    if (!this.saving()) this.closed.emit();
+    if (this.saving()) return;
+    // Thông tin đã lưu mà ảnh lỗi: báo trang cha để danh sách đúng
+    if (this.pendingSaved) this.saved.emit(this.pendingSaved);
+    else this.closed.emit();
   }
 
   async submit() {
@@ -131,20 +151,59 @@ export class ProjectFormComponent implements OnInit {
     };
 
     this.formError.set('');
+    this.imageError.set('');
     if (this.showErrors(this.validate(input))) return;
 
     const target = this.target;
     this.saving.set(true);
+    let saved: Project;
     try {
-      const saved = target
+      saved = target
         ? await this.projectService.update(target.id, input)
         : await this.projectService.create(input);
-      this.saved.emit(saved);
     } catch (err) {
       if (target && isNotFound(err)) this.notFound.emit(target);
       else this.showServerError(err);
-    } finally {
       this.saving.set(false);
+      return;
+    }
+
+    // Từ đây project đã có trên server: lần Lưu sau là sửa, không tạo thêm
+    this.target = saved;
+    const { file, remove } = this.imageSelection();
+    if (!this.canEditImage || (!file && !remove)) {
+      this.saving.set(false);
+      this.saved.emit(saved);
+      return;
+    }
+
+    try {
+      if (file) {
+        this.imageProgress.set(0);
+        saved = await this.projectService.uploadImage(saved.id, file, (p) => this.imageProgress.set(p));
+      } else {
+        await this.projectService.removeImage(saved.id);
+        saved = { ...saved, imageUrl: null };
+      }
+      this.target = saved;
+      this.saving.set(false);
+      this.saved.emit(saved);
+    } catch (err) {
+      this.pendingSaved = saved;
+      if (isNotFound(err)) {
+        this.saving.set(false);
+        this.notFound.emit(saved);
+        return;
+      }
+      const fileError = apiFieldErrors(err).find((e) => e.field?.toLowerCase() === 'file');
+      const reason = fileError?.error ?? apiErrorMessage(err);
+      this.imageError.set(reason);
+      this.formError.set(
+        `Đã lưu thông tin project nhưng chưa ${file ? 'tải' : 'gỡ'} được ảnh: ${reason} Bấm Lưu để thử lại.`
+      );
+      this.saving.set(false);
+    } finally {
+      this.imageProgress.set(null);
     }
   }
 

@@ -100,6 +100,35 @@ export class ModalComponent {
     });
   }
 
+  /** Giữ Tab quay vòng trong modal trên cùng: ở cuối thì về đầu, Shift+Tab ở đầu thì về cuối. */
+  onTab(event: Event) {
+    const e = event as KeyboardEvent;
+    const panel = this.panel?.nativeElement;
+    if (!panel || ModalComponent.opened.at(-1) !== this) return;
+
+    const items = Array.from(
+      panel.querySelectorAll<HTMLElement>(
+        'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      )
+    ).filter((el) => !el.hasAttribute('disabled') && el.tabIndex >= 0 && el.getClientRects().length > 0);
+    if (!items.length) {
+      e.preventDefault();
+      panel.focus();
+      return;
+    }
+
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey && (active === first || active === panel || !panel.contains(active))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (active === last || !panel.contains(active))) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
   onBackdropClick(event: MouseEvent) {
     if (!this.isFullscreen) {
       this.close.emit();
