@@ -55,6 +55,20 @@
         />
       </div>
 
+      @if (canEditImage) {
+      <div>
+        <app-label for="project-image">Ảnh bìa</app-label>
+        <app-image-picker
+          inputId="project-image"
+          [currentUrl]="target?.imageUrl ?? null"
+          [disabled]="saving()"
+          [progress]="imageProgress()"
+          [error]="imageError()"
+          (selectionChange)="onImageChange($event)"
+        />
+      </div>
+      }
+
       <div>
         <app-label for="project-demoUrl">Link demo</app-label>
         <app-input-field
