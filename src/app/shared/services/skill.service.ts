@@ -39,6 +39,11 @@ export class SkillService {
     return firstValueFrom(this.http.get<Skill[]>(`${SKILLS_URL}/all`));
   }
 
+  /** Công khai: chỉ kỹ năng đang hiện, đúng thứ tự server trả. */
+  getPublished(): Promise<Skill[]> {
+    return firstValueFrom(this.http.get<Skill[]>(SKILLS_URL));
+  }
+
   create(input: SkillInput): Promise<Skill> {
     return firstValueFrom(this.http.post<Skill>(SKILLS_URL, input));
   }
