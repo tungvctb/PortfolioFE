@@ -1,8 +1,8 @@
 // Nội dung giới thiệu tạm, sửa ở đây. Chưa có bảng/API cho phần này.
 export const SITE_INFO = {
-  name: 'Portfolio',
-  headline: 'Xin chào, đây là portfolio của tôi',
+  name: 'Nguyễn Thanh Tùng',
+  headline: 'Lập trình viên .NET và Angular',
   intro:
-    'Nơi tổng hợp các project tôi đã làm. Mỗi project có mô tả, công nghệ sử dụng và liên kết mã nguồn hoặc bản chạy thử nếu có.',
+    'Tôi làm hệ thống quản lý nhân sự cho doanh nghiệp, từ phân tích nghiệp vụ, thiết kế cơ sở dữ liệu tới viết code, kiểm thử và triển khai CI/CD. Trước đó tôi làm hệ thống quản lý đơn hàng theo kiến trúc microservices với .NET, gRPC và Redis. Trang này là dự án cá nhân, tự viết bằng .NET 8, Angular 21 và PostgreSQL.',
   featuredCount: 3,
 };
