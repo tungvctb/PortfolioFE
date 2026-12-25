@@ -56,6 +56,16 @@ export const routes: Routes = [
         loadComponent:() => import('./pages/users/users.component').then((m) => m.UsersComponent),
         title:'Quản lý user | Portfolio'
       },
+      {
+        path:'skills',
+        loadComponent:() => import('./pages/skills/skills.component').then((m) => m.SkillsComponent),
+        title:'Kỹ năng | Portfolio'
+      },
+      {
+        path:'experiences',
+        loadComponent:() => import('./pages/experiences/experiences.component').then((m) => m.ExperiencesComponent),
+        title:'Kinh nghiệm | Portfolio'
+      },
     ]
   },
   // auth pages

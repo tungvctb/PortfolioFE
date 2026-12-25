@@ -1,0 +1,160 @@
+<app-modal
+  [isOpen]="true"
+  (close)="close()"
+  className="m-4 max-h-[calc(100dvh-2rem)] max-w-[584px] overflow-y-auto p-5 sm:p-8"
+>
+  <form #formEl (submit)="$event.preventDefault(); submit()" novalidate role="dialog" aria-modal="true" aria-labelledby="experience-form-title">
+    <h3 id="experience-form-title" class="pr-12 mb-6 text-lg font-medium text-gray-800 dark:text-white/90">
+      {{ target ? 'Sửa kinh nghiệm' : 'Thêm kinh nghiệm' }}
+    </h3>
+
+    <!-- id phải bind bằng [id], viết id="..." thì thẻ bọc ngoài cũng nhận id đó và label trỏ sai -->
+    <!-- wrap-anywhere được kế thừa xuống dòng gợi ý của app-input-field: từ dài (tên nhóm 100 ký tự) không tràn ngang -->
+    <div class="min-w-0 space-y-5 wrap-anywhere">
+      <div>
+        <app-label for="experience-type">Loại <span class="text-error-500">*</span></app-label>
+        <!-- Thẻ select thuần: gắn [selected] cho từng lựa chọn để form sửa hiện đúng mục đang lưu -->
+        <select
+          id="experience-type"
+          name="type"
+          aria-required="true"
+          [attr.aria-invalid]="errors().type ? true : null"
+          [attr.aria-describedby]="errors().type ? 'experience-type-hint' : null"
+          [disabled]="saving()"
+          (change)="setField('type', +$any($event.target).value)"
+          class="h-11 w-full rounded-lg border bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:outline-hidden focus:ring-3 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-gray-900 dark:text-white/90"
+          [class]="errors().type
+            ? 'border-error-500 focus:border-error-300 focus:ring-error-500/20 dark:border-error-500'
+            : 'border-gray-300 focus:border-brand-300 focus:ring-brand-500/20 dark:border-gray-700 dark:focus:border-brand-800'"
+        >
+          @for (type of types; track type.value) {
+          <option [value]="type.value" [selected]="type.value === form().type">{{ type.label }}</option>
+          }
+        </select>
+        @if (errors().type) {
+        <p id="experience-type-hint" class="mt-1.5 text-xs text-error-500">{{ errors().type }}</p>
+        }
+      </div>
+
+      <div>
+        <app-label for="experience-title">Chức danh hoặc ngành học <span class="text-error-500">*</span></app-label>
+        <app-input-field
+          [id]="'experience-title'"
+          name="title"
+          placeholder="Ví dụ: Lập trình viên .NET"
+          [required]="true"
+          [value]="form().title"
+          (valueChange)="setField('title', '' + $event)"
+          [error]="!!errors().title"
+          [hint]="errors().title"
+          [disabled]="saving()"
+        />
+      </div>
+
+      <div>
+        <app-label for="experience-organization">Công ty hoặc trường <span class="text-error-500">*</span></app-label>
+        <app-input-field
+          [id]="'experience-organization'"
+          name="organization"
+          placeholder="Ví dụ: Công ty A"
+          [required]="true"
+          [value]="form().organization"
+          (valueChange)="setField('organization', '' + $event)"
+          [error]="!!errors().organization"
+          [hint]="errors().organization"
+          [disabled]="saving()"
+        />
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div class="min-w-0">
+          <app-label for="experience-startDate">Ngày bắt đầu <span class="text-error-500">*</span></app-label>
+          <app-input-field
+            [id]="'experience-startDate'"
+            name="startDate"
+            type="date"
+            [min]="minDate"
+            [max]="maxDate"
+            [required]="true"
+            className="dark:[color-scheme:dark] [&::-webkit-calendar-picker-indicator]:block! [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+            [value]="form().startDate"
+            (valueChange)="setField('startDate', '' + $event)"
+            [error]="!!errors().startDate"
+            [hint]="errors().startDate ?? 'Không nhớ ngày thì chọn ngày 1 của tháng.'"
+            [disabled]="saving()"
+          />
+        </div>
+
+        <div class="min-w-0">
+          <app-label for="experience-endDate">Ngày kết thúc @if (!form().current) {<span class="text-error-500">*</span>}</app-label>
+          <app-input-field
+            [id]="'experience-endDate'"
+            name="endDate"
+            type="date"
+            [min]="minDate"
+            [max]="maxDate"
+            [required]="!form().current"
+            className="dark:[color-scheme:dark] [&::-webkit-calendar-picker-indicator]:block! [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+            [value]="form().endDate"
+            (valueChange)="setField('endDate', '' + $event)"
+            [error]="!!errors().endDate"
+            [hint]="errors().endDate ?? (form().current ? 'Đang làm nên không cần ngày kết thúc.' : '')"
+            [disabled]="saving() || form().current"
+          />
+        </div>
+      </div>
+
+      <div>
+        <!-- Không khóa ô đánh dấu lúc đang lưu: app-checkbox khi khóa vẽ dấu tích mờ cả khi chưa chọn -->
+        <app-checkbox
+          [id]="'experience-current'"
+          label="Đang làm (hoặc đang học)"
+          [checked]="form().current"
+          (checkedChange)="setCurrent($event)"
+        />
+        <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">Bật thì ô ngày kết thúc bị khóa và hiện là “nay”.</p>
+      </div>
+
+      <div>
+        <app-label for="experience-description">Mô tả</app-label>
+        <app-text-area
+          [id]="'experience-description'"
+          name="description"
+          placeholder="Làm gì, dùng công nghệ nào. Xuống dòng được giữ nguyên."
+          [rows]="5"
+          [value]="form().description"
+          (valueChange)="setField('description', $event)"
+          [error]="!!errors().description"
+          [hint]="errors().description ?? 'Tối đa 5000 ký tự.'"
+          [className]="errors().description ? 'border-error-500!' : ''"
+          [disabled]="saving()"
+        />
+      </div>
+
+      <div>
+        <app-checkbox
+          [id]="'experience-isPublished'"
+          label="Hiện trên trang công khai"
+          [checked]="form().isPublished"
+          (checkedChange)="setField('isPublished', $event)"
+        />
+        <p class="mt-1.5 text-xs" [class]="errors().isPublished ? 'text-error-500' : 'text-gray-500 dark:text-gray-400'">
+          {{ errors().isPublished ?? 'Tắt thì khách không thấy, chỉ người quản trị thấy trong trang này.' }}
+        </p>
+      </div>
+    </div>
+
+    @if (formError()) {
+    <div role="alert" class="mt-5 wrap-anywhere">
+      <app-alert variant="error" title="Chưa lưu được" [message]="formError()" />
+    </div>
+    }
+
+    <div class="flex items-center justify-end gap-3 mt-6">
+      <app-button size="sm" variant="outline" [disabled]="saving()" (btnClick)="close()">Hủy</app-button>
+      <app-button type="submit" size="sm" [disabled]="saving()">
+        {{ saving() ? 'Đang lưu...' : 'Lưu' }}
+      </app-button>
+    </div>
+  </form>
+</app-modal>

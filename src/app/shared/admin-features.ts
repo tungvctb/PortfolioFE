@@ -15,6 +15,8 @@ export interface AdminFeature {
   path?: string;
   /** Icon SVG trong sidebar. Bỏ trống thì dùng icon mặc định. */
   icon?: string;
+  /** Quyền cần để đếm số lượng ở trang Tổng quan. Thiếu quyền thì không đếm, không báo lỗi. */
+  readPermission?: string;
 }
 
 export const ADMIN_HOME = '/admin';
@@ -27,8 +29,22 @@ export const ADMIN_FEATURES: AdminFeature[] = [
     path: '/admin/projects',
     icon: `<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M3.75 6.75c0-.83.67-1.5 1.5-1.5h4.38l2 2.25h7.12c.83 0 1.5.67 1.5 1.5v9.25c0 .83-.67 1.5-1.5 1.5H5.25c-.83 0-1.5-.67-1.5-1.5v-11.5Z"/></svg>`,
   },
-  { key: 'skills', name: 'Kỹ năng', description: 'Danh sách kỹ năng và mức độ thành thạo.' },
-  { key: 'experience', name: 'Kinh nghiệm', description: 'Quá trình làm việc và học tập.' },
+  {
+    key: 'skills',
+    name: 'Kỹ năng',
+    description: 'Danh sách kỹ năng và mức độ thành thạo.',
+    path: '/admin/skills',
+    readPermission: 'skills.read',
+    icon: `<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="m12 3.75 2.55 5.17 5.7.83-4.13 4.02.98 5.68L12 16.77l-5.1 2.68.98-5.68-4.13-4.02 5.7-.83L12 3.75Z"/></svg>`,
+  },
+  {
+    key: 'experience',
+    name: 'Kinh nghiệm',
+    description: 'Quá trình làm việc và học tập.',
+    path: '/admin/experiences',
+    readPermission: 'experiences.read',
+    icon: `<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M8.25 7.5V6a1.5 1.5 0 0 1 1.5-1.5h4.5a1.5 1.5 0 0 1 1.5 1.5v1.5M4.5 7.5h15a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-15a.75.75 0 0 1-.75-.75V8.25a.75.75 0 0 1 .75-.75ZM3.75 12.75h16.5"/></svg>`,
+  },
   { key: 'posts', name: 'Bài viết', description: 'Bài blog và ghi chú.' },
   { key: 'images', name: 'Ảnh', description: 'Tải lên và quản lý ảnh dùng trong nội dung.' },
   {

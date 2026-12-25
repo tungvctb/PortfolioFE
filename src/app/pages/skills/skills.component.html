@@ -1,0 +1,159 @@
+<app-page-breadcrumb pageTitle="Quản lý kỹ năng" />
+
+@if (!canRead()) {
+<div role="alert" class="wrap-anywhere">
+  <app-alert
+    variant="warning"
+    title="Không có quyền"
+    message="Bạn không có quyền thực hiện thao tác này. Nếu vừa được cấp quyền, hãy đăng xuất rồi đăng nhập lại."
+  />
+</div>
+} @else {
+<div role="status" class="wrap-anywhere">
+  @if (notice(); as n) {
+  <div class="mb-6">
+    <app-alert [variant]="n.variant" [title]="n.title" [message]="n.message" />
+  </div>
+  }
+</div>
+
+<div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+  <div class="flex items-center justify-between gap-3 px-4 py-4 sm:px-6">
+    <div class="flex flex-wrap items-center min-w-0 gap-x-3 gap-y-1">
+      <h3 id="skills-list-title" tabindex="-1" class="text-base font-medium text-gray-800 outline-hidden dark:text-white/90">Danh sách kỹ năng</h3>
+      @if (loading() && loaded()) {
+      <span role="status" class="text-theme-xs text-gray-500 dark:text-gray-400">Đang tải lại...</span>
+      }
+    </div>
+    @if (canCreate()) {
+    <app-button size="sm" className="whitespace-nowrap" [disabled]="!loaded() || !!loadError()" (btnClick)="openForm(null)">
+      Thêm kỹ năng
+    </app-button>
+    }
+  </div>
+
+  <div class="border-t border-gray-100 dark:border-gray-800" [attr.aria-busy]="loading()">
+    @if (loadError()) {
+    <div role="alert" class="p-4 space-y-4 sm:p-6 wrap-anywhere">
+      <app-alert variant="error" title="Không tải được danh sách" [message]="loadError()" />
+      <app-button size="sm" variant="outline" [disabled]="loading()" (btnClick)="load()">
+        {{ loading() ? 'Đang tải...' : 'Thử lại' }}
+      </app-button>
+    </div>
+    } @else if (!loaded()) {
+    <p role="status" class="px-4 py-12 text-sm text-center text-gray-500 dark:text-gray-400">
+      Đang tải danh sách...
+    </p>
+    } @else {
+    <ul class="divide-y divide-gray-100 dark:divide-gray-800">
+      @for (skill of skills(); track skill.id) {
+      <li class="flex items-start gap-3 px-4 py-4 sm:gap-6 sm:px-6">
+        <div class="flex-1 min-w-0 wrap-anywhere">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h4 class="min-w-0 text-sm font-medium text-gray-800 dark:text-white/90">{{ skill.name }}</h4>
+            @if (!skill.isPublished) {
+            <span class="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-theme-xs font-medium text-gray-600 dark:bg-white/5 dark:text-gray-400">Đang ẩn</span>
+            }
+          </div>
+          <div class="flex flex-wrap mt-1 text-theme-xs gap-x-4 gap-y-1 text-gray-500 dark:text-gray-400">
+            <span class="min-w-0">Nhóm: {{ skill.category || 'Chưa có' }}</span>
+            <span>Mức độ: {{ levelLabel(skill.level) }}</span>
+            <span>Thứ tự: {{ skill.sortOrder }}</span>
+          </div>
+        </div>
+
+        @if (canUpdate() || canDelete()) {
+        <div class="flex shrink-0 gap-1">
+          @if (canUpdate()) {
+          <button
+            type="button"
+            (click)="openForm(skill)"
+            title="Sửa"
+            [attr.aria-label]="'Sửa ' + skill.name"
+            class="flex items-center justify-center w-10 h-10 text-gray-500 rounded-lg hover:bg-gray-100 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white/90"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 20h4L19 9a2.83 2.83 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4" />
+            </svg>
+          </button>
+          }
+          @if (canDelete()) {
+          <button
+            type="button"
+            (click)="askDelete(skill)"
+            title="Xóa"
+            [attr.aria-label]="'Xóa ' + skill.name"
+            class="flex items-center justify-center w-10 h-10 text-gray-500 rounded-lg hover:bg-error-50 hover:text-error-500 dark:text-gray-400 dark:hover:bg-error-500/15 dark:hover:text-error-500"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+            </svg>
+          </button>
+          }
+        </div>
+        }
+      </li>
+      } @empty {
+      <li class="px-4 py-12 text-sm text-center text-gray-500 dark:text-gray-400">
+        Chưa có kỹ năng nào.
+        @if (canCreate()) { Bấm “Thêm kỹ năng” để tạo kỹ năng đầu tiên. }
+      </li>
+      }
+    </ul>
+    }
+  </div>
+</div>
+}
+
+@if (formOpen()) {
+<app-skill-form
+  [skill]="editing()"
+  [defaultSortOrder]="nextSortOrder()"
+  [categories]="categories()"
+  (saved)="onSaved($event)"
+  (notFound)="onEditNotFound($event)"
+  (closed)="formOpen.set(false)"
+/>
+}
+
+@if (deleteTarget(); as target) {
+<app-modal
+  [isOpen]="true"
+  (close)="cancelDelete()"
+  className="m-4 max-h-[calc(100dvh-2rem)] max-w-[480px] overflow-y-auto p-5 sm:p-8"
+>
+  <div
+    id="skill-delete-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="skill-delete-dialog-title"
+    aria-describedby="skill-delete-dialog-desc"
+    tabindex="-1"
+    class="outline-hidden wrap-anywhere"
+  >
+    <h3 id="skill-delete-dialog-title" class="pr-12 mb-3 text-lg font-medium text-gray-800 dark:text-white/90">
+      Xóa kỹ năng?
+    </h3>
+    <div id="skill-delete-dialog-desc" class="space-y-2 text-sm text-gray-500 dark:text-gray-400">
+      <p>
+        Kỹ năng <strong class="font-medium text-gray-800 dark:text-white/90">{{ target.name }}</strong>
+        sẽ bị xóa và không khôi phục được.
+      </p>
+      <p>Chỉ muốn khách không thấy thì hãy ẩn mục này.</p>
+    </div>
+
+    @if (deleteError()) {
+    <div role="alert" class="mt-5">
+      <app-alert variant="error" title="Chưa xóa được" [message]="deleteError()" />
+    </div>
+    }
+
+    <div class="flex items-center justify-end gap-3 mt-6">
+      <app-button size="sm" variant="outline" [disabled]="deleting()" (btnClick)="cancelDelete()">Hủy</app-button>
+      <app-button size="sm" className="bg-error-500! hover:bg-error-600!" [disabled]="deleting()" (btnClick)="confirmDelete()">
+        {{ deleting() ? 'Đang xóa...' : 'Xóa' }}
+      </app-button>
+    </div>
+  </div>
+</app-modal>
+}
