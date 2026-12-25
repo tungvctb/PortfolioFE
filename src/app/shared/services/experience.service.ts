@@ -55,6 +55,11 @@ export class ExperienceService {
     return firstValueFrom(this.http.get<Experience[]>(`${EXPERIENCES_URL}/all`));
   }
 
+  /** Công khai: chỉ kinh nghiệm đang hiện, đúng thứ tự server trả. */
+  getPublished(): Promise<Experience[]> {
+    return firstValueFrom(this.http.get<Experience[]>(EXPERIENCES_URL));
+  }
+
   create(input: ExperienceInput): Promise<Experience> {
     return firstValueFrom(this.http.post<Experience>(EXPERIENCES_URL, input));
   }
