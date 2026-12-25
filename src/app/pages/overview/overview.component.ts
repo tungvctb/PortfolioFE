@@ -1,11 +1,13 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ADMIN_FEATURES } from '../../shared/admin-features';
+import { ADMIN_FEATURES, AdminFeature } from '../../shared/admin-features';
 import { AlertComponent } from '../../shared/components/ui/alert/alert.component';
 import { BadgeComponent } from '../../shared/components/ui/badge/badge.component';
 import { ButtonComponent } from '../../shared/components/ui/button/button.component';
 import { AuthService } from '../../shared/services/auth.service';
+import { ExperienceService } from '../../shared/services/experience.service';
 import { ProjectService } from '../../shared/services/project.service';
+import { SkillService } from '../../shared/services/skill.service';
 import { apiErrorMessage } from '../../shared/utils/api-error';
 
 type CountState =
@@ -18,9 +20,11 @@ type CountState =
   imports: [RouterLink, AlertComponent, BadgeComponent, ButtonComponent],
   templateUrl: './overview.component.html',
 })
-export class OverviewComponent implements OnInit {
+export class OverviewComponent {
   private readonly auth = inject(AuthService);
   private readonly projectService = inject(ProjectService);
+  private readonly skillService = inject(SkillService);
+  private readonly experienceService = inject(ExperienceService);
 
   readonly available = ADMIN_FEATURES.filter((f) => f.path);
   readonly missing = ADMIN_FEATURES.filter((f) => !f.path);
@@ -33,6 +37,9 @@ export class OverviewComponent implements OnInit {
         ? await this.projectService.getAll()
         : await this.projectService.getPublished()
       ).length,
+    // Đếm qua route admin nên tính cả mục ẩn
+    skills: async () => (await this.skillService.getAll()).length,
+    experience: async () => (await this.experienceService.getAll()).length,
   };
 
   readonly counts = signal<Record<string, CountState>>({});
@@ -41,8 +48,18 @@ export class OverviewComponent implements OnInit {
   readonly roles = computed(() => this.user()?.roles ?? []);
   readonly permissions = computed(() => this.user()?.permissions ?? []);
 
-  ngOnInit() {
-    for (const feature of this.available) this.loadCount(feature.key);
+  constructor() {
+    // Thiếu quyền đọc thì không đếm: gọi sẽ nhận 403 và hiện lỗi đỏ mà bấm Thử lại cũng không hết.
+    // Chạy lại khi quyền thay đổi (refresh token ở tab khác): mục mới có quyền mà chưa có số thì đếm
+    effect(() => {
+      const counts = this.counts();
+      const todo = this.available.filter((f) => this.canRead(f) && !counts[f.key]);
+      untracked(() => todo.forEach((f) => this.loadCount(f.key)));
+    });
+  }
+
+  canRead(feature: AdminFeature): boolean {
+    return !feature.readPermission || this.permissions().includes(feature.readPermission);
   }
 
   async loadCount(key: string) {

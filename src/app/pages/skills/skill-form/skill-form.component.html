@@ -1,0 +1,115 @@
+<app-modal
+  [isOpen]="true"
+  (close)="close()"
+  className="m-4 max-h-[calc(100dvh-2rem)] max-w-[584px] overflow-y-auto p-5 sm:p-8"
+>
+  <form #formEl (submit)="$event.preventDefault(); submit()" novalidate role="dialog" aria-modal="true" aria-labelledby="skill-form-title">
+    <h3 id="skill-form-title" class="pr-12 mb-6 text-lg font-medium text-gray-800 dark:text-white/90">
+      {{ target ? 'Sửa kỹ năng' : 'Thêm kỹ năng' }}
+    </h3>
+
+    <!-- id phải bind bằng [id], viết id="..." thì thẻ bọc ngoài cũng nhận id đó và label trỏ sai -->
+    <!-- wrap-anywhere được kế thừa xuống dòng gợi ý của app-input-field: từ dài (tên nhóm 100 ký tự) không tràn ngang -->
+    <div class="min-w-0 space-y-5 wrap-anywhere">
+      <div>
+        <app-label for="skill-name">Tên kỹ năng <span class="text-error-500">*</span></app-label>
+        <app-input-field
+          [id]="'skill-name'"
+          name="name"
+          placeholder="Ví dụ: Angular"
+          [required]="true"
+          [value]="form().name"
+          (valueChange)="setField('name', '' + $event)"
+          [error]="!!errors().name"
+          [hint]="errors().name"
+          [disabled]="saving()"
+        />
+      </div>
+
+      <div>
+        <app-label for="skill-category">Nhóm</app-label>
+        <app-input-field
+          [id]="'skill-category'"
+          name="category"
+          placeholder="Ví dụ: Frontend"
+          [value]="form().category"
+          (valueChange)="setField('category', '' + $event)"
+          [error]="!!errors().category"
+          [hint]="errors().category ?? (categories.length
+            ? 'Gõ giống hệt nhóm đã có để gom chung. Nhóm đang có: ' + categories.join(', ') + '.'
+            : 'Gõ giống hệt nhóm đã có để gom chung. Để trống nếu không cần nhóm.')"
+          [disabled]="saving()"
+        />
+      </div>
+
+      <div>
+        <app-label for="skill-level">Mức độ <span class="text-error-500">*</span></app-label>
+        <!-- Thẻ select thuần: gắn [selected] cho từng lựa chọn để form sửa hiện đúng mục đang lưu -->
+        <select
+          id="skill-level"
+          name="level"
+          aria-required="true"
+          [attr.aria-invalid]="errors().level ? true : null"
+          [attr.aria-describedby]="errors().level ? 'skill-level-hint' : null"
+          [disabled]="saving()"
+          (change)="setField('level', +$any($event.target).value)"
+          class="h-11 w-full rounded-lg border bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:outline-hidden focus:ring-3 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-gray-900 dark:text-white/90"
+          [class]="errors().level
+            ? 'border-error-500 focus:border-error-300 focus:ring-error-500/20 dark:border-error-500'
+            : 'border-gray-300 focus:border-brand-300 focus:ring-brand-500/20 dark:border-gray-700 dark:focus:border-brand-800'"
+        >
+          @for (level of levels; track level.value) {
+          <option [value]="level.value" [selected]="level.value === form().level">{{ level.label }}</option>
+          }
+        </select>
+        @if (errors().level) {
+        <p id="skill-level-hint" class="mt-1.5 text-xs text-error-500">{{ errors().level }}</p>
+        }
+      </div>
+
+      <div>
+        <app-label for="skill-sortOrder">Thứ tự <span class="text-error-500">*</span></app-label>
+        <app-input-field
+          [id]="'skill-sortOrder'"
+          name="sortOrder"
+          type="number"
+          min="0"
+          max="9999"
+          [step]="1"
+          [required]="true"
+          [value]="form().sortOrder"
+          (valueChange)="onSortOrderInput($event)"
+          [error]="!!errors().sortOrder"
+          [hint]="errors().sortOrder ?? 'Số nhỏ hiện trước, từ 0 tới 9999. Muốn chen giữa 10 và 20 thì gõ 15.'"
+          [disabled]="saving()"
+        />
+      </div>
+
+      <div>
+        <!-- Không khóa ô đánh dấu lúc đang lưu: app-checkbox khi khóa vẽ dấu tích mờ cả khi chưa chọn -->
+        <app-checkbox
+          [id]="'skill-isPublished'"
+          label="Hiện trên trang công khai"
+          [checked]="form().isPublished"
+          (checkedChange)="setField('isPublished', $event)"
+        />
+        <p class="mt-1.5 text-xs" [class]="errors().isPublished ? 'text-error-500' : 'text-gray-500 dark:text-gray-400'">
+          {{ errors().isPublished ?? 'Tắt thì khách không thấy, chỉ người quản trị thấy trong trang này.' }}
+        </p>
+      </div>
+    </div>
+
+    @if (formError()) {
+    <div role="alert" class="mt-5 wrap-anywhere">
+      <app-alert variant="error" title="Chưa lưu được" [message]="formError()" />
+    </div>
+    }
+
+    <div class="flex items-center justify-end gap-3 mt-6">
+      <app-button size="sm" variant="outline" [disabled]="saving()" (btnClick)="close()">Hủy</app-button>
+      <app-button type="submit" size="sm" [disabled]="saving()">
+        {{ saving() ? 'Đang lưu...' : 'Lưu' }}
+      </app-button>
+    </div>
+  </form>
+</app-modal>

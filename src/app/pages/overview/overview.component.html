@@ -49,6 +49,8 @@
               }
             }
           </div>
+          } @else if (!canRead(feature)) {
+          <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">Tài khoản chưa có quyền xem mục này.</p>
           }
 
           <a
@@ -105,7 +107,7 @@
       <app-alert
         variant="warning"
         title="Chưa được cấp quyền"
-        message="Tài khoản này chưa có role nào. Bạn chỉ xem được nội dung, chưa thêm, sửa hay xóa được. Hãy nhờ quản trị viên gán role."
+        message="Tài khoản này chưa có role nào. Một số trang sẽ không mở được. Hãy nhờ quản trị viên gán role."
       />
     </div>
     }
