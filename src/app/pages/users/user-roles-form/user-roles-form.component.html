@@ -21,13 +21,13 @@
     <p role="status" class="py-8 text-sm text-center text-gray-500 dark:text-gray-400">Đang tải...</p>
     } @else if (loadError()) {
     <div role="alert" class="space-y-4">
-      <app-alert variant="error" title="Không tải được dữ liệu" [message]="loadError()" />
+      <app-alert variant="error" title="Không tải được dữ liệu" [message]="loadError() | uiText" />
       <app-button size="sm" variant="outline" (btnClick)="load()">Thử lại</app-button>
     </div>
     } @else {
     @if (error()) {
     <div role="alert" class="mb-4">
-      <app-alert variant="error" title="Chưa lưu được" [message]="error()" />
+      <app-alert variant="error" title="Chưa lưu được" [message]="error() | uiText" />
     </div>
     }
 

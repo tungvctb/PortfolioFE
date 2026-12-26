@@ -9,7 +9,7 @@
         [ngClass]="{
           'bg-gray-100 dark:bg-white/[0.03]': isMobileOpen$ | async
         }"
-        (click)="handleToggle()" aria-label="Ẩn hoặc hiện menu">
+        (click)="handleToggle()" [attr.aria-label]="'layout.toggleMenu' | translate">
         @if (isMobileOpen$ | async) {
           <!-- Cross Icon -->
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -31,7 +31,7 @@
         Portfolio
       </a>
       <button type="button" (click)="toggleApplicationMenu()"
-        aria-label="Ẩn hoặc hiện phần tài khoản" [attr.aria-expanded]="isApplicationMenuOpen"
+        [attr.aria-label]="'layout.toggleAccountArea' | translate" [attr.aria-expanded]="isApplicationMenuOpen"
         class="flex items-center justify-center w-10 h-10 text-gray-700 rounded-lg z-99999 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800 xl:hidden">
         <!-- Dots Icon -->
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">

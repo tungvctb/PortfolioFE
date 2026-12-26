@@ -3,6 +3,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { Title } from '@angular/platform-browser';
+import { LanguageService } from '../../../i18n/language.service';
 import { Project, ProjectService } from '../../../shared/services/project.service';
 import { safeUrl } from '../safe-url';
 
@@ -15,6 +16,7 @@ export class ProjectDetailComponent implements OnInit {
   private readonly service = inject(ProjectService);
   private readonly route = inject(ActivatedRoute);
   private readonly titleService = inject(Title);
+  private readonly language = inject(LanguageService);
 
   readonly loading = signal(true);
   readonly error = signal(false);
@@ -47,7 +49,7 @@ export class ProjectDetailComponent implements OnInit {
       if (id !== this.currentId) return;
       if (err instanceof HttpErrorResponse && (err.status === 404 || err.status === 400)) {
         this.notFound.set(true);
-        this.titleService.setTitle('Không tìm thấy project | Portfolio');
+        this.titleService.setTitle(this.language.text({ key: 'titles.projectNotFound' }));
       } else {
         this.error.set(true);
       }

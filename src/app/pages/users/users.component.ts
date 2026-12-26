@@ -1,5 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, Injector, OnInit, afterNextRender, computed, inject, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { UiText, UiTextPipe } from '../../i18n/ui-text';
 import { PageBreadcrumbComponent } from '../../shared/components/common/page-breadcrumb/page-breadcrumb.component';
 import { AlertComponent } from '../../shared/components/ui/alert/alert.component';
 import { ButtonComponent } from '../../shared/components/ui/button/button.component';
@@ -12,7 +14,7 @@ import { UserRolesFormComponent } from './user-roles-form/user-roles-form.compon
 interface Notice {
   variant: 'success' | 'warning';
   title: string;
-  message: string;
+  message: UiText;
 }
 
 const PAGE_SIZE = 20;
@@ -27,6 +29,8 @@ const SEARCH_DELAY_MS = 300;
     ModalComponent,
     PageBreadcrumbComponent,
     UserRolesFormComponent,
+    TranslatePipe,
+    UiTextPipe,
   ],
   templateUrl: './users.component.html',
 })
@@ -45,7 +49,7 @@ export class UsersComponent implements OnInit {
   readonly total = signal(0);
   readonly page = signal(1);
   readonly loading = signal(false);
-  readonly loadError = signal('');
+  readonly loadError = signal<UiText | null>(null);
   readonly notice = signal<Notice | null>(null);
 
   readonly searchText = signal('');
@@ -62,7 +66,7 @@ export class UsersComponent implements OnInit {
   /** Hộp thoại xác nhận khóa hoặc xóa. */
   readonly confirm = signal<{ kind: 'lock' | 'delete'; user: UserListItem } | null>(null);
   readonly confirming = signal(false);
-  readonly confirmError = signal('');
+  readonly confirmError = signal<UiText | null>(null);
 
   /** Id user đang được mở khóa (chặn bấm hai lần). */
   readonly unlocking = signal<string | null>(null);
@@ -94,7 +98,7 @@ export class UsersComponent implements OnInit {
   async load() {
     const mySeq = ++this.seq;
     this.loading.set(true);
-    this.loadError.set('');
+    this.loadError.set(null);
     try {
       const result = await this.userService.list({
         page: this.page(),
@@ -188,7 +192,7 @@ export class UsersComponent implements OnInit {
   onRolesSaved(detail: UserDetail) {
     this.rolesTarget.set(null);
     this.replace(detail);
-    this.notice.set({ variant: 'success', title: 'Đã lưu role', message: detail.username });
+    this.notice.set({ variant: 'success', title: 'Đã lưu role', message: { text: detail.username } });
   }
 
   onUserMissing(user: UserListItem) {
@@ -197,7 +201,7 @@ export class UsersComponent implements OnInit {
     this.notice.set({
       variant: 'warning',
       title: 'Không tìm thấy user',
-      message: `“${user.username}” không còn tồn tại, có thể người khác đã xóa.`,
+      message: { text: `“${user.username}” không còn tồn tại, có thể người khác đã xóa.` },
     });
     this.load();
   }
@@ -219,7 +223,7 @@ export class UsersComponent implements OnInit {
   private ask(kind: 'lock' | 'delete', user: UserListItem) {
     if (this.modalOpen()) return;
     this.notice.set(null);
-    this.confirmError.set('');
+    this.confirmError.set(null);
     this.confirm.set({ kind, user });
     // Chờ Angular vẽ xong hộp thoại rồi mới đưa focus vào
     afterNextRender(() => document.getElementById('confirm-dialog')?.focus(), { injector: this.injector });
@@ -234,17 +238,17 @@ export class UsersComponent implements OnInit {
     if (!current || this.confirming()) return;
 
     this.confirming.set(true);
-    this.confirmError.set('');
+    this.confirmError.set(null);
     try {
       if (current.kind === 'lock') {
         const detail = await this.userService.lock(current.user.id);
         this.confirm.set(null);
         this.replace(detail);
-        this.notice.set({ variant: 'success', title: 'Đã khóa tài khoản', message: current.user.username });
+        this.notice.set({ variant: 'success', title: 'Đã khóa tài khoản', message: { text: current.user.username } });
       } else {
         await this.userService.delete(current.user.id);
         this.confirm.set(null);
-        this.notice.set({ variant: 'success', title: 'Đã xóa user', message: current.user.username });
+        this.notice.set({ variant: 'success', title: 'Đã xóa user', message: { text: current.user.username } });
         await this.load();
       }
     } catch (err) {
@@ -266,7 +270,7 @@ export class UsersComponent implements OnInit {
     try {
       const detail = await this.userService.unlock(user.id);
       this.replace(detail);
-      this.notice.set({ variant: 'success', title: 'Đã mở khóa tài khoản', message: user.username });
+      this.notice.set({ variant: 'success', title: 'Đã mở khóa tài khoản', message: { text: user.username } });
     } catch (err) {
       if (isNotFound(err)) {
         this.onUserMissing(user);

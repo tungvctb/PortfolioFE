@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import type { TextKey, UiText } from '../../i18n/ui-text';
 
 export interface Experience {
   id: string;
@@ -24,13 +25,14 @@ export type ExperienceInput = Pick<
   'type' | 'title' | 'organization' | 'description' | 'startDate' | 'endDate' | 'isPublished'
 >;
 
-export const EXPERIENCE_TYPES: { value: number; label: string }[] = [
-  { value: 1, label: 'Làm việc' },
-  { value: 2, label: 'Học tập' },
+export const EXPERIENCE_TYPES: { value: number; labelKey: TextKey }[] = [
+  { value: 1, labelKey: 'common.experienceType.work' },
+  { value: 2, labelKey: 'common.experienceType.study' },
 ];
 
-export function experienceTypeLabel(type: number): string {
-  return EXPERIENCE_TYPES.find((t) => t.value === type)?.label ?? `Loại ${type}`;
+export function experienceTypeLabel(type: number): UiText {
+  const key = EXPERIENCE_TYPES.find((t) => t.value === type)?.labelKey;
+  return key ? { key } : { key: 'common.experienceType.other', params: { type } };
 }
 
 /** "2022-03-01" thành "03/2022". Tách chuỗi, không dùng Date để khỏi lệch ngày theo múi giờ. */
@@ -40,8 +42,9 @@ export function monthYear(date: string): string {
 }
 
 /** "03/2022 – nay" hoặc "03/2022 – 06/2025". */
-export function experiencePeriod(e: Pick<Experience, 'startDate' | 'endDate'>): string {
-  return `${monthYear(e.startDate)} – ${e.endDate ? monthYear(e.endDate) : 'nay'}`;
+export function experiencePeriod(e: Pick<Experience, 'startDate' | 'endDate'>): UiText {
+  const from = monthYear(e.startDate);
+  return e.endDate ? { text: `${from} – ${monthYear(e.endDate)}` } : { key: 'common.periodUntilNow', params: { from } };
 }
 
 const EXPERIENCES_URL = `${environment.apiUrl}/experiences`;

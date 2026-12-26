@@ -24,14 +24,14 @@
     <div class="space-y-8">
       @for (g of groups(); track g.type) {
         <div class="min-w-0">
-          <h3 class="mb-4 text-base font-semibold text-gray-800 dark:text-white/90">{{ g.label }}</h3>
+          <h3 class="mb-4 text-base font-semibold text-gray-800 dark:text-white/90">{{ g.labelKey | translate }}</h3>
           <ol class="ml-1.5 space-y-6 border-l border-gray-200 dark:border-gray-800">
             @for (e of g.items; track e.id) {
               <li class="relative min-w-0 pl-6">
                 <span aria-hidden="true" class="absolute top-1.5 -left-[5px] h-2.5 w-2.5 rounded-full bg-brand-500 ring-4 ring-white dark:bg-brand-400 dark:ring-gray-900"></span>
                 <div class="flex flex-col gap-x-4 gap-y-1 sm:flex-row sm:items-baseline sm:justify-between">
                   <h4 class="min-w-0 font-semibold wrap-anywhere text-gray-800 dark:text-white/90">{{ e.title }}</h4>
-                  <p class="shrink-0 text-sm text-gray-600 dark:text-gray-400"><span class="sr-only">Thời gian: </span>{{ period(e) }}</p>
+                  <p class="shrink-0 text-sm text-gray-600 dark:text-gray-400"><span class="sr-only">Thời gian: </span>{{ period(e) | uiText }}</p>
                 </div>
                 <p class="mt-0.5 text-sm font-medium wrap-anywhere text-brand-600 dark:text-brand-400">{{ e.organization }}</p>
                 @if (e.description) {

@@ -1,4 +1,6 @@
 import { Component, Injector, afterNextRender, computed, effect, inject, signal, untracked } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { UiText, UiTextPipe } from '../../i18n/ui-text';
 import { PageBreadcrumbComponent } from '../../shared/components/common/page-breadcrumb/page-breadcrumb.component';
 import { AlertComponent } from '../../shared/components/ui/alert/alert.component';
 import { ButtonComponent } from '../../shared/components/ui/button/button.component';
@@ -22,7 +24,15 @@ interface Notice {
 
 @Component({
   selector: 'app-experiences',
-  imports: [AlertComponent, ButtonComponent, ModalComponent, PageBreadcrumbComponent, ExperienceFormComponent],
+  imports: [
+    AlertComponent,
+    ButtonComponent,
+    ModalComponent,
+    PageBreadcrumbComponent,
+    ExperienceFormComponent,
+    TranslatePipe,
+    UiTextPipe,
+  ],
   templateUrl: './experiences.component.html',
 })
 export class ExperiencesComponent {
@@ -40,7 +50,7 @@ export class ExperiencesComponent {
   /** Đã tải xong ít nhất một lần: tải lại thì giữ danh sách cũ trên màn hình. */
   readonly loaded = signal(false);
   readonly loading = signal(false);
-  readonly loadError = signal('');
+  readonly loadError = signal<UiText | null>(null);
   readonly notice = signal<Notice | null>(null);
 
   readonly formOpen = signal(false);
@@ -49,7 +59,7 @@ export class ExperiencesComponent {
 
   readonly deleteTarget = signal<Experience | null>(null);
   readonly deleting = signal(false);
-  readonly deleteError = signal('');
+  readonly deleteError = signal<UiText | null>(null);
 
   readonly typeLabel = experienceTypeLabel;
   readonly period = experiencePeriod;
@@ -68,7 +78,7 @@ export class ExperiencesComponent {
   async load() {
     const mySeq = ++this.seq;
     this.loading.set(true);
-    this.loadError.set('');
+    this.loadError.set(null);
     try {
       const list = await this.experienceService.getAll();
       if (mySeq !== this.seq) return;
@@ -116,7 +126,7 @@ export class ExperiencesComponent {
     if (this.modalOpen()) return;
 
     this.notice.set(null);
-    this.deleteError.set('');
+    this.deleteError.set(null);
     this.deleteTarget.set(experience);
     // Chờ Angular vẽ xong hộp thoại rồi mới đưa focus vào
     afterNextRender(() => document.getElementById('experience-delete-dialog')?.focus(), {
@@ -133,7 +143,7 @@ export class ExperiencesComponent {
     if (!target || this.deleting()) return;
 
     this.deleting.set(true);
-    this.deleteError.set('');
+    this.deleteError.set(null);
     try {
       await this.experienceService.delete(target.id);
       this.deleteTarget.set(null);

@@ -28,7 +28,7 @@
             : 'border-gray-300 focus:border-brand-300 focus:ring-brand-500/20 dark:border-gray-700 dark:focus:border-brand-800'"
         >
           @for (type of types; track type.value) {
-          <option [value]="type.value" [selected]="type.value === form().type">{{ type.label }}</option>
+          <option [value]="type.value" [selected]="type.value === form().type">{{ type.labelKey | translate }}</option>
           }
         </select>
         @if (errors().type) {
@@ -146,7 +146,7 @@
 
     @if (formError()) {
     <div role="alert" class="mt-5 wrap-anywhere">
-      <app-alert variant="error" title="Chưa lưu được" [message]="formError()" />
+      <app-alert variant="error" title="Chưa lưu được" [message]="formError() | uiText" />
     </div>
     }
 

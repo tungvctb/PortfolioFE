@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, Injector, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { UiText, UiTextPipe } from '../../../../i18n/ui-text';
 import { AuthService } from '../../../services/auth.service';
 import { apiErrorMessage, apiFieldErrors } from '../../../utils/api-error';
 import { passwordError } from '../../../utils/auth-rules';
@@ -15,7 +16,7 @@ type Field = 'password' | 'confirm';
 
 @Component({
   selector: 'app-reset-password-form',
-  imports: [FormsModule, RouterModule, AlertComponent, ButtonComponent, LabelComponent, PasswordFieldComponent],
+  imports: [FormsModule, RouterModule, AlertComponent, ButtonComponent, LabelComponent, PasswordFieldComponent, UiTextPipe],
   templateUrl: './reset-password-form.component.html',
 })
 export class ResetPasswordFormComponent {
@@ -29,8 +30,8 @@ export class ResetPasswordFormComponent {
   readonly validLink: boolean;
 
   readonly form = signal<Record<Field, string>>({ password: '', confirm: '' });
-  readonly errors = signal<Partial<Record<Field, string>>>({});
-  readonly formError = signal('');
+  readonly errors = signal<Partial<Record<Field, UiText>>>({});
+  readonly formError = signal<UiText | null>(null);
   /** Lỗi do link (token sai, hết hạn, đã dùng): kèm đường xin link mới */
   readonly linkError = signal(false);
   readonly loading = signal(false);
@@ -60,13 +61,13 @@ export class ResetPasswordFormComponent {
     if (this.loading() || !this.validLink) return;
 
     const { password, confirm } = this.form();
-    const errors = {
-      password: passwordError(password) || undefined,
-      confirm: !confirm ? 'Vui lòng nhập lại mật khẩu mới.'
-        : confirm !== password ? 'Mật khẩu nhập lại không khớp.'
+    const errors: Partial<Record<Field, UiText>> = {
+      password: passwordError(password) ?? undefined,
+      confirm: !confirm ? { text: 'Vui lòng nhập lại mật khẩu mới.' }
+        : confirm !== password ? { text: 'Mật khẩu nhập lại không khớp.' }
         : undefined,
     };
-    this.formError.set('');
+    this.formError.set(null);
     this.linkError.set(false);
     this.errors.set(errors);
     if (errors.password || errors.confirm) {
@@ -85,7 +86,7 @@ export class ResetPasswordFormComponent {
     } catch (err) {
       const fieldError = apiFieldErrors(err).find((e) => e.field === 'NewPassword');
       if (fieldError) {
-        this.errors.set({ password: fieldError.error });
+        this.errors.set({ password: { text: fieldError.error } });
         focusAfterRender(this.injector, () => document.getElementById('reset-password'));
       } else {
         this.formError.set(apiErrorMessage(err));

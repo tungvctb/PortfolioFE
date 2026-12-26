@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { SidebarService } from '../../services/sidebar.service';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ThemeToggleButtonComponent } from '../../components/common/theme-toggle/theme-toggle-button.component';
 import { UserDropdownComponent } from '../../components/header/user-dropdown/user-dropdown.component';
 import { ADMIN_HOME } from '../../admin-features';
@@ -13,6 +14,7 @@ import { ADMIN_HOME } from '../../admin-features';
     RouterModule,
     ThemeToggleButtonComponent,
     UserDropdownComponent,
+    TranslatePipe,
   ],
   templateUrl: './app-header.component.html',
 })

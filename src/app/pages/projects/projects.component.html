@@ -1,4 +1,4 @@
-<app-page-breadcrumb pageTitle="Quản lý project" />
+<app-page-breadcrumb [pageTitle]="'layout.breadcrumb.projects' | translate" />
 
 <div role="status" class="wrap-anywhere">
   @if (notice(); as n) {
@@ -25,7 +25,7 @@
     </p>
     } @else if (loadError()) {
     <div role="alert" class="p-4 space-y-4 sm:p-6">
-      <app-alert variant="error" title="Không tải được danh sách" [message]="loadError()" />
+      <app-alert variant="error" title="Không tải được danh sách" [message]="loadError() | uiText" />
       <app-button size="sm" variant="outline" (btnClick)="load()">Thử lại</app-button>
     </div>
     } @else {
@@ -162,7 +162,7 @@
 
     @if (deleteError()) {
     <div role="alert" class="mt-5">
-      <app-alert variant="error" title="Chưa xóa được" [message]="deleteError()" />
+      <app-alert variant="error" title="Chưa xóa được" [message]="deleteError() | uiText" />
     </div>
     }
 

@@ -2,14 +2,14 @@
   <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">
     {{ pageTitle }}
   </h2>
-  <nav aria-label="Đường dẫn">
+  <nav [attr.aria-label]="'layout.breadcrumb.label' | translate">
     <ol class="flex items-center gap-1.5">
       <li>
         <a
           class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400"
           routerLink="/admin"
         >
-          Tổng quan
+          {{ 'layout.overview' | translate }}
           <svg
             class="stroke-current"
             width="17"

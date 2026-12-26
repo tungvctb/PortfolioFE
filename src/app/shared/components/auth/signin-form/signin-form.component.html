@@ -47,7 +47,7 @@
 
     @if (formError()) {
     <div role="alert" class="wrap-anywhere">
-      <app-alert variant="error" title="Chưa đăng nhập được" [message]="formError()" />
+      <app-alert variant="error" title="Chưa đăng nhập được" [message]="formError() | uiText" />
     </div>
     }
 

@@ -1,0 +1,112 @@
+{
+  "common": {
+    "close": "Đóng",
+    "skillLevel": {
+      "basic": "Cơ bản",
+      "working": "Làm được việc",
+      "proficient": "Thành thạo",
+      "other": "Mức {{level}}"
+    },
+    "experienceType": {
+      "work": "Làm việc",
+      "study": "Học tập",
+      "other": "Loại {{type}}"
+    },
+    "periodUntilNow": "{{from}} – nay"
+  },
+  "layout": {
+    "menu": "Menu",
+    "mainMenu": "Menu chính",
+    "homeLink": "Portfolio, về trang Tổng quan",
+    "overview": "Tổng quan",
+    "toggleMenu": "Ẩn hoặc hiện menu",
+    "toggleAccountArea": "Ẩn hoặc hiện phần tài khoản",
+    "account": "Tài khoản {{username}}",
+    "signOut": "Đăng xuất",
+    "toggleTheme": "Đổi giao diện sáng/tối",
+    "showPassword": "Hiện mật khẩu",
+    "hidePassword": "Ẩn mật khẩu",
+    "breadcrumb": {
+      "label": "Đường dẫn",
+      "projects": "Quản lý project",
+      "users": "Quản lý user",
+      "skills": "Quản lý kỹ năng",
+      "experiences": "Quản lý kinh nghiệm"
+    },
+    "public": {
+      "skipToContent": "Bỏ qua, đến nội dung chính",
+      "mainNav": "Điều hướng chính",
+      "mobileNav": "Điều hướng chính (di động)",
+      "openMenu": "Mở menu",
+      "closeMenu": "Đóng menu",
+      "about": "Giới thiệu",
+      "projects": "Project",
+      "admin": "Quản trị",
+      "signIn": "Đăng nhập"
+    },
+    "notFound": {
+      "title": "Không tìm thấy trang",
+      "description": "Địa chỉ này không tồn tại hoặc đã được gỡ.",
+      "backToAdmin": "Về trang quản trị"
+    }
+  },
+  "titles": {
+    "home": "Giới thiệu | Portfolio",
+    "publicProjects": "Project | Portfolio",
+    "projectDetail": "Chi tiết project | Portfolio",
+    "projectNotFound": "Không tìm thấy project | Portfolio",
+    "overview": "Tổng quan | Portfolio",
+    "projects": "Project | Portfolio",
+    "users": "Quản lý user | Portfolio",
+    "skills": "Kỹ năng | Portfolio",
+    "experiences": "Kinh nghiệm | Portfolio",
+    "signIn": "Đăng nhập | Portfolio",
+    "signUp": "Đăng ký | Portfolio",
+    "forgotPassword": "Quên mật khẩu | Portfolio",
+    "resetPassword": "Đặt lại mật khẩu | Portfolio",
+    "notFound": "Không tìm thấy trang | Portfolio"
+  },
+  "features": {
+    "projects": {
+      "name": "Project",
+      "description": "Các project hiện trên portfolio: tiêu đề, mô tả, link GitHub."
+    },
+    "skills": {
+      "name": "Kỹ năng",
+      "description": "Danh sách kỹ năng và mức độ thành thạo."
+    },
+    "experience": {
+      "name": "Kinh nghiệm",
+      "description": "Quá trình làm việc và học tập."
+    },
+    "posts": {
+      "name": "Bài viết",
+      "description": "Bài blog và ghi chú."
+    },
+    "images": {
+      "name": "Ảnh",
+      "description": "Tải lên và quản lý ảnh dùng trong nội dung."
+    },
+    "users": {
+      "name": "Quản lý user",
+      "description": "Xem, tìm kiếm, khóa, xóa user và gán role."
+    }
+  },
+  "validation": {
+    "password": {
+      "required": "Mật khẩu không được để trống.",
+      "length": "Mật khẩu phải có từ 8 tới 72 ký tự.",
+      "letter": "Mật khẩu phải có ít nhất một chữ cái.",
+      "bytes": "Mật khẩu quá dài: tối đa 72 byte (ký tự có dấu chiếm nhiều byte).",
+      "digit": "Mật khẩu phải có ít nhất một chữ số."
+    }
+  },
+  "errors": {
+    "tooManyRequests": "Bạn thao tác quá nhanh, vui lòng thử lại sau.",
+    "imageTooLarge": "Ảnh không được vượt quá 5 MB.",
+    "sessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+    "forbidden": "Bạn không có quyền thực hiện thao tác này.",
+    "network": "Không kết nối được máy chủ. Vui lòng thử lại sau.",
+    "unknown": "Đã có lỗi xảy ra. Vui lòng thử lại."
+  }
+}

@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, Injector, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { UiText, UiTextPipe } from '../../../../i18n/ui-text';
 import { AuthService } from '../../../services/auth.service';
 import { apiErrorMessage, apiFieldErrors } from '../../../utils/api-error';
 import { passwordError } from '../../../utils/auth-rules';
@@ -13,7 +14,7 @@ import { AlertComponent } from '../../ui/alert/alert.component';
 import { ButtonComponent } from '../../ui/button/button.component';
 
 type Field = 'username' | 'fullName' | 'email' | 'password';
-type Errors = Partial<Record<Field, string>>;
+type Errors = Partial<Record<Field, UiText>>;
 
 // Thứ tự trên form, để focus ô sai đầu tiên
 const FIELDS: Field[] = ['username', 'fullName', 'email', 'password'];
@@ -42,6 +43,7 @@ const toField = (name: unknown): Field | undefined =>
     InputFieldComponent,
     LabelComponent,
     PasswordFieldComponent,
+    UiTextPipe,
   ],
   templateUrl: './signup-form.component.html',
 })
@@ -52,7 +54,7 @@ export class SignupFormComponent {
 
   readonly form = signal<Record<Field, string>>({ ...EMPTY });
   readonly errors = signal<Errors>({});
-  readonly formError = signal('');
+  readonly formError = signal<UiText | null>(null);
   readonly loading = signal(false);
   readonly done = signal(false);
 
@@ -68,7 +70,7 @@ export class SignupFormComponent {
     const { username, fullName, email, password } = this.form();
     const body = { username: username.trim(), fullName: fullName.trim(), email: email.trim(), password };
 
-    this.formError.set('');
+    this.formError.set(null);
     if (this.showErrors(this.validate(body))) return;
 
     this.loading.set(true);
@@ -86,13 +88,15 @@ export class SignupFormComponent {
   }
 
   private validate(v: Record<Field, string>): Errors {
-    const text = (s: string, name: string) =>
-      !s ? `${name} không được để trống.` : s.length > 255 ? `${name} không được vượt quá 255 ký tự.` : undefined;
+    const text = (s: string, name: string): UiText | undefined =>
+      !s ? { text: `${name} không được để trống.` }
+      : s.length > 255 ? { text: `${name} không được vượt quá 255 ký tự.` }
+      : undefined;
     return {
       username: text(v.username, 'Tên đăng nhập'),
       fullName: text(v.fullName, 'Họ tên'),
-      email: text(v.email, 'Email') ?? (isEmail(v.email) ? undefined : 'Email không đúng định dạng.'),
-      password: passwordError(v.password) || undefined,
+      email: text(v.email, 'Email') ?? (isEmail(v.email) ? undefined : { text: 'Email không đúng định dạng.' }),
+      password: passwordError(v.password) ?? undefined,
     };
   }
 
@@ -111,7 +115,7 @@ export class SignupFormComponent {
     // 400 từ validator: mảng { field, error }, câu tiếng Việt nên hiện nguyên văn
     for (const { field, error } of apiFieldErrors(err)) {
       const key = toField(field);
-      if (key) errors[key] ??= error;
+      if (key) errors[key] ??= { text: error };
       else if (error) others.push(error);
     }
     // Field không khớp ô nào thì hiện câu của server ở vùng lỗi chung
@@ -122,14 +126,14 @@ export class SignupFormComponent {
     if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
       for (const key of Object.keys(raw)) {
         const f = toField(key);
-        if (f) errors[f] = 'Giá trị chưa hợp lệ.';
+        if (f) errors[f] = { text: 'Giá trị chưa hợp lệ.' };
       }
       message = 'Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.';
     }
 
     // Trùng tài khoản (detail), 429, mất máy chủ: vùng lỗi chung, giữ dữ liệu đã nhập
     const hasFieldError = this.showErrors(errors);
-    this.formError.set(message || (hasFieldError ? '' : apiErrorMessage(err)));
+    this.formError.set(message ? { text: message } : hasFieldError ? null : apiErrorMessage(err));
     if (!hasFieldError) restoreSubmitFocus(this.injector, () => this.formEl()?.nativeElement);
   }
 }

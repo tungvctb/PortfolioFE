@@ -1,5 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { LanguageService } from '../../../i18n/language.service';
+import { UiText, UiTextPipe } from '../../../i18n/ui-text';
 import { InputFieldComponent } from '../../../shared/components/form/input/input-field.component';
 import { TextAreaComponent } from '../../../shared/components/form/input/text-area.component';
 import { ImagePickerComponent, ImageSelection } from '../../../shared/components/form/image-picker/image-picker.component';
@@ -53,11 +55,13 @@ const MAX_SORT_ORDER = 100000;
     LabelComponent,
     ModalComponent,
     TextAreaComponent,
+    UiTextPipe,
   ],
   templateUrl: './project-form.component.html',
 })
 export class ProjectFormComponent implements OnInit {
   private readonly projectService = inject(ProjectService);
+  private readonly language = inject(LanguageService);
 
   /** null = thêm mới. */
   @Input() project: Project | null = null;
@@ -82,13 +86,13 @@ export class ProjectFormComponent implements OnInit {
     isPublished: false, // thêm mới mặc định là nháp
   });
   readonly errors = signal<FieldErrors>({});
-  readonly formError = signal('');
+  readonly formError = signal<UiText | null>(null);
   readonly saving = signal(false);
 
   readonly imageSelection = signal<ImageSelection>({ file: null, remove: false });
   /** null = không đang tải ảnh. */
   readonly imageProgress = signal<number | null>(null);
-  readonly imageError = signal('');
+  readonly imageError = signal<UiText | null>(null);
   /** Project đã lưu nhưng ảnh chưa lên: đóng form thì vẫn báo trang cha. */
   private pendingSaved: Project | null = null;
 
@@ -121,7 +125,7 @@ export class ProjectFormComponent implements OnInit {
 
   onImageChange(selection: ImageSelection) {
     this.imageSelection.set(selection);
-    this.imageError.set('');
+    this.imageError.set(null);
   }
 
   close() {
@@ -150,8 +154,8 @@ export class ProjectFormComponent implements OnInit {
       isPublished: form.isPublished,
     };
 
-    this.formError.set('');
-    this.imageError.set('');
+    this.formError.set(null);
+    this.imageError.set(null);
     if (this.showErrors(this.validate(input))) return;
 
     const target = this.target;
@@ -196,11 +200,11 @@ export class ProjectFormComponent implements OnInit {
         return;
       }
       const fileError = apiFieldErrors(err).find((e) => e.field?.toLowerCase() === 'file');
-      const reason = fileError?.error ?? apiErrorMessage(err);
+      const reason: UiText = fileError ? { text: fileError.error } : apiErrorMessage(err);
       this.imageError.set(reason);
-      this.formError.set(
-        `Đã lưu thông tin project nhưng chưa ${file ? 'tải' : 'gỡ'} được ảnh: ${reason} Bấm Lưu để thử lại.`
-      );
+      this.formError.set({
+        text: `Đã lưu thông tin project nhưng chưa ${file ? 'tải' : 'gỡ'} được ảnh: ${this.language.text(reason)} Bấm Lưu để thử lại.`,
+      });
       this.saving.set(false);
     } finally {
       this.imageProgress.set(null);
@@ -247,7 +251,7 @@ export class ProjectFormComponent implements OnInit {
     }
 
     const hasFieldError = this.showErrors(errors);
-    if (others.length) this.formError.set(others.join(' '));
+    if (others.length) this.formError.set({ text: others.join(' ') });
     else if (!hasFieldError) this.formError.set(apiErrorMessage(err));
   }
 

@@ -1,4 +1,6 @@
 import { Component, ElementRef, EventEmitter, Injector, Input, OnInit, Output, ViewChild, inject, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { UiText, UiTextPipe } from '../../../i18n/ui-text';
 import { CheckboxComponent } from '../../../shared/components/form/input/checkbox.component';
 import { InputFieldComponent } from '../../../shared/components/form/input/input-field.component';
 import { LabelComponent } from '../../../shared/components/form/label/label.component';
@@ -23,7 +25,16 @@ const DEFAULT_LEVEL = 2;
 /** Modal thêm hoặc sửa kỹ năng. Trang cha tạo mới component này mỗi lần mở. */
 @Component({
   selector: 'app-skill-form',
-  imports: [AlertComponent, ButtonComponent, CheckboxComponent, InputFieldComponent, LabelComponent, ModalComponent],
+  imports: [
+    AlertComponent,
+    ButtonComponent,
+    CheckboxComponent,
+    InputFieldComponent,
+    LabelComponent,
+    ModalComponent,
+    TranslatePipe,
+    UiTextPipe,
+  ],
   templateUrl: './skill-form.component.html',
 })
 export class SkillFormComponent implements OnInit {
@@ -56,7 +67,7 @@ export class SkillFormComponent implements OnInit {
     isPublished: true,
   });
   readonly errors = signal<FieldErrors>({});
-  readonly formError = signal('');
+  readonly formError = signal<UiText | null>(null);
   readonly saving = signal(false);
 
   ngOnInit() {
@@ -97,7 +108,7 @@ export class SkillFormComponent implements OnInit {
       isPublished: form.isPublished,
     };
 
-    this.formError.set('');
+    this.formError.set(null);
     if (this.showErrors(this.validate(input))) return;
 
     const target = this.target;
@@ -144,7 +155,7 @@ export class SkillFormComponent implements OnInit {
     }
 
     const hasFieldError = this.showErrors(errors);
-    if (others.length) this.formError.set(others.join(' '));
+    if (others.length) this.formError.set({ text: others.join(' ') });
     else if (!hasFieldError) this.formError.set(apiErrorMessage(err));
     if (!hasFieldError) restoreSubmitFocus(this.injector, () => this.formEl?.nativeElement);
   }

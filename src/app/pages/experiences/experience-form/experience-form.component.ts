@@ -1,4 +1,6 @@
 import { Component, ElementRef, EventEmitter, Injector, Input, OnInit, Output, ViewChild, inject, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { UiText, UiTextPipe } from '../../../i18n/ui-text';
 import { CheckboxComponent } from '../../../shared/components/form/input/checkbox.component';
 import { InputFieldComponent } from '../../../shared/components/form/input/input-field.component';
 import { TextAreaComponent } from '../../../shared/components/form/input/text-area.component';
@@ -54,6 +56,8 @@ const isDateInRange = (value: string, min: string) => DATE_PATTERN.test(value) &
     LabelComponent,
     ModalComponent,
     TextAreaComponent,
+    TranslatePipe,
+    UiTextPipe,
   ],
   templateUrl: './experience-form.component.html',
 })
@@ -88,7 +92,7 @@ export class ExperienceFormComponent implements OnInit {
     isPublished: true,
   });
   readonly errors = signal<FieldErrors>({});
-  readonly formError = signal('');
+  readonly formError = signal<UiText | null>(null);
   readonly saving = signal(false);
 
   ngOnInit() {
@@ -140,7 +144,7 @@ export class ExperienceFormComponent implements OnInit {
       isPublished: form.isPublished,
     };
 
-    this.formError.set('');
+    this.formError.set(null);
     if (this.showErrors(this.validate(input, form))) return;
 
     const target = this.target;
@@ -201,7 +205,7 @@ export class ExperienceFormComponent implements OnInit {
     }
 
     const hasFieldError = this.showErrors(errors);
-    if (others.length) this.formError.set(others.join(' '));
+    if (others.length) this.formError.set({ text: others.join(' ') });
     else if (!hasFieldError) this.formError.set(apiErrorMessage(err));
     if (!hasFieldError) restoreSubmitFocus(this.injector, () => this.formEl?.nativeElement);
   }

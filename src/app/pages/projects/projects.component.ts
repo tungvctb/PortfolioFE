@@ -1,5 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, Injector, OnInit, afterNextRender, computed, inject, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { UiText, UiTextPipe } from '../../i18n/ui-text';
 import { PageBreadcrumbComponent } from '../../shared/components/common/page-breadcrumb/page-breadcrumb.component';
 import { AlertComponent } from '../../shared/components/ui/alert/alert.component';
 import { ButtonComponent } from '../../shared/components/ui/button/button.component';
@@ -25,6 +27,8 @@ interface Notice {
     ModalComponent,
     PageBreadcrumbComponent,
     ProjectFormComponent,
+    TranslatePipe,
+    UiTextPipe,
   ],
   templateUrl: './projects.component.html',
 })
@@ -40,7 +44,7 @@ export class ProjectsComponent implements OnInit {
 
   readonly projects = signal<Project[]>([]);
   readonly loading = signal(false);
-  readonly loadError = signal('');
+  readonly loadError = signal<UiText | null>(null);
   readonly notice = signal<Notice | null>(null);
 
   readonly formOpen = signal(false);
@@ -49,7 +53,7 @@ export class ProjectsComponent implements OnInit {
 
   readonly deleteTarget = signal<Project | null>(null);
   readonly deleting = signal(false);
-  readonly deleteError = signal('');
+  readonly deleteError = signal<UiText | null>(null);
 
   readonly isHttpUrl = isHttpUrl;
 
@@ -61,7 +65,7 @@ export class ProjectsComponent implements OnInit {
     if (this.loading()) return;
 
     this.loading.set(true);
-    this.loadError.set('');
+    this.loadError.set(null);
     try {
       this.projects.set(await this.projectService.getAll());
     } catch (err) {
@@ -108,7 +112,7 @@ export class ProjectsComponent implements OnInit {
     if (this.modalOpen()) return;
 
     this.notice.set(null);
-    this.deleteError.set('');
+    this.deleteError.set(null);
     this.deleteTarget.set(project);
     // Chờ Angular vẽ xong hộp thoại. Không dùng setTimeout: nó chạy trước lượt vẽ (eventCoalescing)
     afterNextRender(() => document.getElementById('delete-dialog')?.focus(), { injector: this.injector });
@@ -123,7 +127,7 @@ export class ProjectsComponent implements OnInit {
     if (!target || this.deleting()) return;
 
     this.deleting.set(true);
-    this.deleteError.set('');
+    this.deleteError.set(null);
     try {
       await this.projectService.delete(target.id);
       this.deleteTarget.set(null);

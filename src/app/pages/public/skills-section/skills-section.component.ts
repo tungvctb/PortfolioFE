@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { UiTextPipe } from '../../../i18n/ui-text';
 import { Skill, SkillService, skillLevelLabel } from '../../../shared/services/skill.service';
 
 export interface SkillGroup {
@@ -33,6 +34,7 @@ export function groupSkills(skills: Skill[]): SkillGroup[] {
 
 @Component({
   selector: 'app-skills-section',
+  imports: [UiTextPipe],
   templateUrl: './skills-section.component.html',
 })
 export class SkillsSectionComponent implements OnInit {

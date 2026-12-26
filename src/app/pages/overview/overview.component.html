@@ -23,11 +23,11 @@
         <li class="flex flex-col min-w-0 p-4 border border-gray-200 rounded-xl dark:border-gray-800">
           <div class="flex items-start justify-between gap-3">
             <h4 class="min-w-0 text-sm font-semibold text-gray-800 wrap-anywhere dark:text-white/90">
-              {{ feature.name }}
+              {{ feature.nameKey | translate }}
             </h4>
             <app-badge size="sm" color="success" class="shrink-0">Đang dùng</app-badge>
           </div>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ feature.description }}</p>
+          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ feature.descriptionKey | translate }}</p>
 
           @if (counts()[feature.key]; as count) {
           <div class="mt-4">
@@ -42,7 +42,7 @@
               @case ('error') {
               <div role="alert" class="space-y-3">
                 <p class="text-sm text-error-600 wrap-anywhere dark:text-error-500">
-                  Không tải được số lượng. {{ count.message }}
+                  Không tải được số lượng. {{ count.message | uiText }}
                 </p>
                 <app-button size="sm" variant="outline" (btnClick)="loadCount(feature.key)">Thử lại</app-button>
               </div>
@@ -57,7 +57,7 @@
             [routerLink]="feature.path"
             class="inline-flex items-center self-start gap-1 mt-4 text-sm font-medium text-brand-500 hover:underline dark:text-brand-400"
           >
-            Mở trang {{ feature.name }}
+            Mở trang {{ feature.nameKey | translate }}
             <svg width="16" height="16" viewBox="0 0 17 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M6.0765 12.667L10.2432 8.50033L6.0765 4.33366" />
             </svg>
@@ -82,8 +82,8 @@
         @for (feature of missing; track feature.key) {
         <li class="flex items-start justify-between min-w-0 gap-3 p-4 border border-gray-300 border-dashed rounded-xl dark:border-gray-700">
           <div class="min-w-0 wrap-anywhere">
-            <h4 class="text-sm font-medium text-gray-600 dark:text-gray-300">{{ feature.name }}</h4>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ feature.description }}</p>
+            <h4 class="text-sm font-medium text-gray-600 dark:text-gray-300">{{ feature.nameKey | translate }}</h4>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ feature.descriptionKey | translate }}</p>
           </div>
           <app-badge size="sm" color="light" class="shrink-0">Chưa làm</app-badge>
         </li>

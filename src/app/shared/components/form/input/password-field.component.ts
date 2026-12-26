@@ -1,10 +1,11 @@
 import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { InputFieldComponent } from './input-field.component';
 
 /** Ô mật khẩu có nút hiện/ẩn. */
 @Component({
   selector: 'app-password-field',
-  imports: [InputFieldComponent],
+  imports: [InputFieldComponent, TranslatePipe],
   template: `
     <div class="relative">
       <!-- pr-11 chừa chỗ cho nút; ms-reveal là nút hiện mật khẩu riêng của Edge -->
@@ -23,7 +24,7 @@ import { InputFieldComponent } from './input-field.component';
       />
       <button
         type="button"
-        [attr.aria-label]="visible() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
+        [attr.aria-label]="(visible() ? 'layout.hidePassword' : 'layout.showPassword') | translate"
         (click)="visible.set(!visible())"
         class="absolute top-0 right-0 z-30 flex items-center justify-center rounded-lg size-11"
       >

@@ -1,4 +1,4 @@
-<app-page-breadcrumb pageTitle="Quản lý kinh nghiệm" />
+<app-page-breadcrumb [pageTitle]="'layout.breadcrumb.experiences' | translate" />
 
 @if (!canRead()) {
 <div role="alert" class="wrap-anywhere">
@@ -35,7 +35,7 @@
   <div class="border-t border-gray-100 dark:border-gray-800" [attr.aria-busy]="loading()">
     @if (loadError()) {
     <div role="alert" class="p-4 space-y-4 sm:p-6 wrap-anywhere">
-      <app-alert variant="error" title="Không tải được danh sách" [message]="loadError()" />
+      <app-alert variant="error" title="Không tải được danh sách" [message]="loadError() | uiText" />
       <app-button size="sm" variant="outline" [disabled]="loading()" (btnClick)="load()">
         {{ loading() ? 'Đang tải...' : 'Thử lại' }}
       </app-button>
@@ -57,9 +57,9 @@
           </div>
           <p class="mt-0.5 text-sm text-gray-700 dark:text-gray-300">{{ item.organization }}</p>
           <div class="flex flex-wrap mt-1 text-theme-xs gap-x-4 gap-y-1 text-gray-500 dark:text-gray-400">
-            <span>{{ typeLabel(item.type) }}</span>
+            <span>{{ typeLabel(item.type) | uiText }}</span>
             <span>
-              <time [attr.datetime]="item.startDate">{{ period(item) }}</time>
+              <time [attr.datetime]="item.startDate">{{ period(item) | uiText }}</time>
             </span>
           </div>
           @if (item.description) {
@@ -147,7 +147,7 @@
 
     @if (deleteError()) {
     <div role="alert" class="mt-5">
-      <app-alert variant="error" title="Chưa xóa được" [message]="deleteError()" />
+      <app-alert variant="error" title="Chưa xóa được" [message]="deleteError() | uiText" />
     </div>
     }
 

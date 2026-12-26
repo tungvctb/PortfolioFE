@@ -1,6 +1,7 @@
 import { Component, ElementRef, Injector, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { UiText, UiTextPipe } from '../../../../i18n/ui-text';
 import { AuthService } from '../../../services/auth.service';
 import { apiErrorMessage, apiFieldErrors } from '../../../utils/api-error';
 import { focusAfterRender, restoreSubmitFocus } from '../../../utils/focus';
@@ -11,7 +12,7 @@ import { ButtonComponent } from '../../ui/button/button.component';
 
 @Component({
   selector: 'app-forgot-password-form',
-  imports: [FormsModule, RouterModule, AlertComponent, ButtonComponent, InputFieldComponent, LabelComponent],
+  imports: [FormsModule, RouterModule, AlertComponent, ButtonComponent, InputFieldComponent, LabelComponent, UiTextPipe],
   templateUrl: './forgot-password-form.component.html',
 })
 export class ForgotPasswordFormComponent {
@@ -21,7 +22,7 @@ export class ForgotPasswordFormComponent {
 
   readonly email = signal('');
   readonly emailError = signal('');
-  readonly formError = signal('');
+  readonly formError = signal<UiText | null>(null);
   readonly loading = signal(false);
   /** Câu của API sau khi gửi xong */
   readonly done = signal('');
@@ -35,7 +36,7 @@ export class ForgotPasswordFormComponent {
     if (this.loading()) return;
 
     const email = this.email().trim();
-    this.formError.set('');
+    this.formError.set(null);
     // Như EmailAddress của backend (đúng một @, không ở đầu hay cuối), thêm: không có khoảng trắng ở giữa
     this.emailError.set(
       !email ? 'Vui lòng nhập email.'

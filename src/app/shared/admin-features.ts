@@ -1,3 +1,5 @@
+import type { TextKey } from '../i18n/ui-text';
+
 /**
  * Danh sách tính năng của khu admin, khai báo ở một chỗ.
  * Sidebar và trang Tổng quan cùng đọc từ đây.
@@ -9,8 +11,9 @@
  */
 export interface AdminFeature {
   key: string;
-  name: string;
-  description: string;
+  /** Khóa của tên và mô tả trong file dịch. */
+  nameKey: TextKey;
+  descriptionKey: TextKey;
   /** Đường dẫn trang quản lý. Bỏ trống = chưa làm. */
   path?: string;
   /** Icon SVG trong sidebar. Bỏ trống thì dùng icon mặc định. */
@@ -24,33 +27,33 @@ export const ADMIN_HOME = '/admin';
 export const ADMIN_FEATURES: AdminFeature[] = [
   {
     key: 'projects',
-    name: 'Project',
-    description: 'Các project hiện trên portfolio: tiêu đề, mô tả, link GitHub.',
+    nameKey: 'features.projects.name',
+    descriptionKey: 'features.projects.description',
     path: '/admin/projects',
     icon: `<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M3.75 6.75c0-.83.67-1.5 1.5-1.5h4.38l2 2.25h7.12c.83 0 1.5.67 1.5 1.5v9.25c0 .83-.67 1.5-1.5 1.5H5.25c-.83 0-1.5-.67-1.5-1.5v-11.5Z"/></svg>`,
   },
   {
     key: 'skills',
-    name: 'Kỹ năng',
-    description: 'Danh sách kỹ năng và mức độ thành thạo.',
+    nameKey: 'features.skills.name',
+    descriptionKey: 'features.skills.description',
     path: '/admin/skills',
     readPermission: 'skills.read',
     icon: `<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="m12 3.75 2.55 5.17 5.7.83-4.13 4.02.98 5.68L12 16.77l-5.1 2.68.98-5.68-4.13-4.02 5.7-.83L12 3.75Z"/></svg>`,
   },
   {
     key: 'experience',
-    name: 'Kinh nghiệm',
-    description: 'Quá trình làm việc và học tập.',
+    nameKey: 'features.experience.name',
+    descriptionKey: 'features.experience.description',
     path: '/admin/experiences',
     readPermission: 'experiences.read',
     icon: `<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M8.25 7.5V6a1.5 1.5 0 0 1 1.5-1.5h4.5a1.5 1.5 0 0 1 1.5 1.5v1.5M4.5 7.5h15a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-15a.75.75 0 0 1-.75-.75V8.25a.75.75 0 0 1 .75-.75ZM3.75 12.75h16.5"/></svg>`,
   },
-  { key: 'posts', name: 'Bài viết', description: 'Bài blog và ghi chú.' },
-  { key: 'images', name: 'Ảnh', description: 'Tải lên và quản lý ảnh dùng trong nội dung.' },
+  { key: 'posts', nameKey: 'features.posts.name', descriptionKey: 'features.posts.description' },
+  { key: 'images', nameKey: 'features.images.name', descriptionKey: 'features.images.description' },
   {
     key: 'users',
-    name: 'Quản lý user',
-    description: 'Xem, tìm kiếm, khóa, xóa user và gán role.',
+    nameKey: 'features.users.name',
+    descriptionKey: 'features.users.description',
     path: '/admin/users',
     icon: `<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 5.15a3.5 3.5 0 0 1 0 6.7"/></svg>`,
   },

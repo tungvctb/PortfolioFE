@@ -1,0 +1,112 @@
+{
+  "common": {
+    "close": "Close",
+    "skillLevel": {
+      "basic": "Basic",
+      "working": "Working knowledge",
+      "proficient": "Proficient",
+      "other": "Level {{level}}"
+    },
+    "experienceType": {
+      "work": "Work",
+      "study": "Education",
+      "other": "Type {{type}}"
+    },
+    "periodUntilNow": "{{from}} – present"
+  },
+  "layout": {
+    "menu": "Menu",
+    "mainMenu": "Main menu",
+    "homeLink": "Portfolio, go to Overview",
+    "overview": "Overview",
+    "toggleMenu": "Show or hide menu",
+    "toggleAccountArea": "Show or hide account area",
+    "account": "Account {{username}}",
+    "signOut": "Sign out",
+    "toggleTheme": "Switch between light and dark theme",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "breadcrumb": {
+      "label": "Breadcrumb",
+      "projects": "Manage projects",
+      "users": "Manage users",
+      "skills": "Manage skills",
+      "experiences": "Manage experience"
+    },
+    "public": {
+      "skipToContent": "Skip to main content",
+      "mainNav": "Main navigation",
+      "mobileNav": "Main navigation (mobile)",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu",
+      "about": "About",
+      "projects": "Projects",
+      "admin": "Admin",
+      "signIn": "Sign in"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "This address does not exist or has been removed.",
+      "backToAdmin": "Go to the admin area"
+    }
+  },
+  "titles": {
+    "home": "About | Portfolio",
+    "publicProjects": "Projects | Portfolio",
+    "projectDetail": "Project details | Portfolio",
+    "projectNotFound": "Project not found | Portfolio",
+    "overview": "Overview | Portfolio",
+    "projects": "Projects | Portfolio",
+    "users": "Manage users | Portfolio",
+    "skills": "Skills | Portfolio",
+    "experiences": "Experience | Portfolio",
+    "signIn": "Sign in | Portfolio",
+    "signUp": "Sign up | Portfolio",
+    "forgotPassword": "Forgot password | Portfolio",
+    "resetPassword": "Reset password | Portfolio",
+    "notFound": "Page not found | Portfolio"
+  },
+  "features": {
+    "projects": {
+      "name": "Projects",
+      "description": "Projects shown on the portfolio: title, description, GitHub link."
+    },
+    "skills": {
+      "name": "Skills",
+      "description": "List of skills and proficiency levels."
+    },
+    "experience": {
+      "name": "Experience",
+      "description": "Work and education history."
+    },
+    "posts": {
+      "name": "Posts",
+      "description": "Blog posts and notes."
+    },
+    "images": {
+      "name": "Images",
+      "description": "Upload and manage images used in the content."
+    },
+    "users": {
+      "name": "Users",
+      "description": "View, search, lock and delete users, and assign roles."
+    }
+  },
+  "validation": {
+    "password": {
+      "required": "Password is required.",
+      "length": "Password must be 8 to 72 characters long.",
+      "letter": "Password must contain at least one letter.",
+      "bytes": "Password is too long: 72 bytes at most (accented characters take several bytes).",
+      "digit": "Password must contain at least one digit."
+    }
+  },
+  "errors": {
+    "tooManyRequests": "You are doing that too fast. Please try again later.",
+    "imageTooLarge": "The image must not exceed 5 MB.",
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "forbidden": "You do not have permission to do this.",
+    "network": "Could not reach the server. Please try again later.",
+    "unknown": "Something went wrong. Please try again."
+  }
+}

@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ThemeService } from '../../../services/theme.service';
 
 
 @Component({
   selector: 'app-theme-toggle-two',
-  imports: [],
+  imports: [TranslatePipe],
   templateUrl: './theme-toggle-two.component.html',
   styles: ``
 })

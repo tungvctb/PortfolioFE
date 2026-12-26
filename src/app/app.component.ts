@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { LanguageService } from './i18n/language.service';
 import { ThemeService } from './shared/services/theme.service';
 
 @Component({
@@ -17,5 +18,7 @@ export class AppComponent {
   constructor() {
     // Áp giao diện sáng/tối đã lưu cho mọi trang, kể cả trang 404 (không có nút đổi giao diện)
     inject(ThemeService);
+    // Tương tự với ngôn ngữ đã chọn
+    inject(LanguageService);
   }
 }

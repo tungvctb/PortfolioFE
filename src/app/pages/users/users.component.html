@@ -1,4 +1,4 @@
-<app-page-breadcrumb pageTitle="Quản lý user" />
+<app-page-breadcrumb [pageTitle]="'layout.breadcrumb.users' | translate" />
 
 @if (!canRead()) {
 <div role="alert">
@@ -8,7 +8,7 @@
 <div role="status" class="wrap-anywhere">
   @if (notice(); as n) {
   <div class="mb-6">
-    <app-alert [variant]="n.variant" [title]="n.title" [message]="n.message" />
+    <app-alert [variant]="n.variant" [title]="n.title" [message]="n.message | uiText" />
   </div>
   }
 </div>
@@ -74,7 +74,7 @@
     </p>
     } @else if (loadError()) {
     <div role="alert" class="p-4 space-y-4 sm:p-6">
-      <app-alert variant="error" title="Không tải được danh sách" [message]="loadError()" />
+      <app-alert variant="error" title="Không tải được danh sách" [message]="loadError() | uiText" />
       <app-button size="sm" variant="outline" (btnClick)="load()">Thử lại</app-button>
     </div>
     } @else {
@@ -230,7 +230,7 @@
 
     @if (confirmError()) {
     <div role="alert" class="mt-5">
-      <app-alert variant="error" [title]="c.kind === 'lock' ? 'Chưa khóa được' : 'Chưa xóa được'" [message]="confirmError()" />
+      <app-alert variant="error" [title]="c.kind === 'lock' ? 'Chưa khóa được' : 'Chưa xóa được'" [message]="confirmError() | uiText" />
     </div>
     }
 

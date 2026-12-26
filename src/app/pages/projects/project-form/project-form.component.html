@@ -63,7 +63,7 @@
           [currentUrl]="target?.imageUrl ?? null"
           [disabled]="saving()"
           [progress]="imageProgress()"
-          [error]="imageError()"
+          [error]="imageError() | uiText"
           (selectionChange)="onImageChange($event)"
         />
       </div>
@@ -142,7 +142,7 @@
 
     @if (formError()) {
     <div role="alert" class="mt-5 wrap-anywhere">
-      <app-alert variant="error" title="Chưa lưu được" [message]="formError()" />
+      <app-alert variant="error" title="Chưa lưu được" [message]="formError() | uiText" />
     </div>
     }
 

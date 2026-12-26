@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { UiText, UiTextPipe } from '../../../i18n/ui-text';
 import { AlertComponent } from '../../../shared/components/ui/alert/alert.component';
 import { ButtonComponent } from '../../../shared/components/ui/button/button.component';
 import { ModalComponent } from '../../../shared/components/ui/modal/modal.component';
@@ -13,7 +14,7 @@ function isConflict(err: unknown): boolean {
 
 @Component({
   selector: 'app-user-roles-form',
-  imports: [AlertComponent, ButtonComponent, ModalComponent],
+  imports: [AlertComponent, ButtonComponent, ModalComponent, UiTextPipe],
   templateUrl: './user-roles-form.component.html',
 })
 export class UserRolesFormComponent implements OnInit {
@@ -26,9 +27,9 @@ export class UserRolesFormComponent implements OnInit {
   readonly closed = output<void>();
 
   readonly loading = signal(true);
-  readonly loadError = signal('');
+  readonly loadError = signal<UiText | null>(null);
   readonly saving = signal(false);
-  readonly error = signal('');
+  readonly error = signal<UiText | null>(null);
 
   readonly roles = signal<RoleOption[]>([]);
   /** Role của user lúc mở hộp thoại (gửi làm expectedRoleIds). */
@@ -52,8 +53,8 @@ export class UserRolesFormComponent implements OnInit {
 
   async load(keepError = false) {
     this.loading.set(true);
-    this.loadError.set('');
-    if (!keepError) this.error.set('');
+    this.loadError.set(null);
+    if (!keepError) this.error.set(null);
     try {
       const [detail, roles] = await Promise.all([
         this.userService.get(this.user().id),
@@ -90,7 +91,7 @@ export class UserRolesFormComponent implements OnInit {
     if (this.saving() || this.loading() || this.loadError()) return;
 
     this.saving.set(true);
-    this.error.set('');
+    this.error.set(null);
     try {
       const detail = await this.userService.setRoles(this.user().id, this.selected(), this.original());
       this.saved.emit(detail);
@@ -101,7 +102,7 @@ export class UserRolesFormComponent implements OnInit {
         const message = apiErrorMessage(err);
         this.error.set(message);
         // Chỉ khi role vừa bị người khác đổi mới tải lại bản mới. 409 khác (tự thao tác, tài khoản bảo vệ, hết Admin) giữ nguyên lựa chọn
-        if (message.includes('vừa được người khác đổi')) await this.load(true);
+        if ('text' in message && message.text.includes('vừa được người khác đổi')) await this.load(true);
       } else {
         this.error.set(apiErrorMessage(err));
       }
