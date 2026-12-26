@@ -1,5 +1,5 @@
 import { Component, Injector, afterNextRender, computed, effect, inject, signal, untracked } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateSlotDirective, TranslateSlotsComponent } from '@ngx-translate/core';
 import { UiText, UiTextPipe } from '../../i18n/ui-text';
 import { PageBreadcrumbComponent } from '../../shared/components/common/page-breadcrumb/page-breadcrumb.component';
 import { AlertComponent } from '../../shared/components/ui/alert/alert.component';
@@ -13,8 +13,8 @@ import { SkillFormComponent } from './skill-form/skill-form.component';
 
 interface Notice {
   variant: 'success' | 'warning';
-  title: string;
-  message: string;
+  title: UiText;
+  message: UiText;
 }
 
 const MAX_SORT_ORDER = 9999;
@@ -28,6 +28,8 @@ const MAX_SORT_ORDER = 9999;
     PageBreadcrumbComponent,
     SkillFormComponent,
     TranslatePipe,
+    TranslateSlotDirective,
+    TranslateSlotsComponent,
     UiTextPipe,
   ],
   templateUrl: './skills.component.html',
@@ -116,8 +118,8 @@ export class SkillsComponent {
     this.formOpen.set(false);
     this.notice.set({
       variant: 'success',
-      title: isNew ? 'Đã thêm kỹ năng' : 'Đã lưu thay đổi',
-      message: saved.name,
+      title: { key: isNew ? 'skills.notice.added' : 'common.changesSaved' },
+      message: { text: saved.name },
     });
     // Vị trí phụ thuộc thứ tự do server sắp, nên tải lại thay vì tự chèn
     this.load();
@@ -153,7 +155,11 @@ export class SkillsComponent {
       await this.skillService.delete(target.id);
       this.deleteTarget.set(null);
       this.skills.update((list) => list.filter((s) => s.id !== target.id));
-      this.notice.set({ variant: 'success', title: 'Đã xóa kỹ năng', message: target.name });
+      this.notice.set({
+        variant: 'success',
+        title: { key: 'skills.notice.deleted' },
+        message: { text: target.name },
+      });
       this.focusListTitle();
       this.load();
     } catch (err) {
@@ -178,8 +184,8 @@ export class SkillsComponent {
   private reloadMissing(skill: Skill) {
     this.notice.set({
       variant: 'warning',
-      title: 'Không tìm thấy kỹ năng',
-      message: `“${skill.name}” đã bị xóa, có thể bởi người khác. Danh sách đã được tải lại.`,
+      title: { key: 'skills.notice.notFound' },
+      message: { key: 'skills.notice.missing', params: { name: skill.name } },
     });
     this.load();
   }

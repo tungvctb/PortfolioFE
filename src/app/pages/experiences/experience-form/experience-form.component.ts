@@ -14,11 +14,11 @@ import {
   ExperienceInput,
   ExperienceService,
 } from '../../../shared/services/experience.service';
-import { apiErrorMessage, apiFieldErrors, isNotFound } from '../../../shared/utils/api-error';
+import { apiErrorMessage, apiFieldErrors, isNotFound, joinFieldErrors } from '../../../shared/utils/api-error';
 import { focusAfterRender, restoreSubmitFocus } from '../../../shared/utils/focus';
 
 type Field = keyof ExperienceInput;
-type FieldErrors = Partial<Record<Field, string>>;
+type FieldErrors = Partial<Record<Field, UiText>>;
 
 /** Giá trị các ô nhập. Ngày giữ dạng "yyyy-MM-dd", ô trống là "". "Đang làm" chỉ có ở giao diện. */
 interface FormState {
@@ -167,37 +167,38 @@ export class ExperienceFormComponent implements OnInit {
 
   private validate(input: ExperienceInput, form: FormState): FieldErrors {
     const errors: FieldErrors = {};
-    if (!this.types.some((t) => t.value === input.type)) errors.type = 'Vui lòng chọn loại.';
+    if (!this.types.some((t) => t.value === input.type)) errors.type = { key: 'experiences.errors.typeRequired' };
 
-    if (!input.title) errors.title = 'Chức danh không được để trống.';
-    else if (input.title.length > MAX_TITLE) errors.title = `Chức danh không được vượt quá ${MAX_TITLE} ký tự.`;
+    if (!input.title) errors.title = { key: 'experiences.errors.titleRequired' };
+    else if (input.title.length > MAX_TITLE)
+      errors.title = { key: 'experiences.errors.titleTooLong', params: { max: MAX_TITLE } };
 
-    if (!input.organization) errors.organization = 'Nơi làm việc hoặc học tập không được để trống.';
+    if (!input.organization) errors.organization = { key: 'experiences.errors.organizationRequired' };
     else if (input.organization.length > MAX_ORGANIZATION)
-      errors.organization = `Nơi làm việc hoặc học tập không được vượt quá ${MAX_ORGANIZATION} ký tự.`;
+      errors.organization = { key: 'experiences.errors.organizationTooLong', params: { max: MAX_ORGANIZATION } };
 
     if (input.description.length > MAX_DESCRIPTION)
-      errors.description = `Mô tả không được vượt quá ${MAX_DESCRIPTION} ký tự.`;
+      errors.description = { key: 'experiences.errors.descriptionTooLong', params: { max: MAX_DESCRIPTION } };
 
     const startOk = isDateInRange(input.startDate, MIN_DATE);
-    if (!input.startDate) errors.startDate = 'Vui lòng nhập ngày bắt đầu.';
-    else if (!startOk) errors.startDate = 'Ngày bắt đầu không hợp lệ.';
+    if (!input.startDate) errors.startDate = { key: 'experiences.errors.startDateRequired' };
+    else if (!startOk) errors.startDate = { key: 'experiences.errors.startDateInvalid' };
 
     if (!form.current) {
-      if (input.endDate === null) errors.endDate = 'Vui lòng nhập ngày kết thúc, hoặc chọn “Đang làm”.';
-      else if (!isDateInRange(input.endDate, '0000-01-01')) errors.endDate = 'Ngày kết thúc không hợp lệ.';
+      if (input.endDate === null) errors.endDate = { key: 'experiences.errors.endDateRequired' };
+      else if (!isDateInRange(input.endDate, '0000-01-01')) errors.endDate = { key: 'experiences.errors.endDateInvalid' };
       else if (startOk && input.endDate < input.startDate)
-        errors.endDate = 'Ngày kết thúc phải từ ngày bắt đầu trở đi.';
+        errors.endDate = { key: 'experiences.errors.endDateBeforeStart' };
     }
     return errors;
   }
 
   private showServerError(err: unknown) {
     const errors: FieldErrors = {};
-    const others: string[] = [];
+    const others: UiText[] = [];
     for (const { field, error } of apiFieldErrors(err)) {
       // Server trả field viết hoa chữ đầu (StartDate), so không phân biệt hoa thường
-      const key = field?.toLowerCase();
+      const key = field.toLowerCase();
       const name = FIELDS.find((f) => f.toLowerCase() === key);
       // Lỗi ngày kết thúc khi đang bật "Đang làm" thì ô bị khóa, đưa lên lỗi chung
       if (name && !(name === 'endDate' && this.form().current)) errors[name] ??= error;
@@ -205,8 +206,7 @@ export class ExperienceFormComponent implements OnInit {
     }
 
     const hasFieldError = this.showErrors(errors);
-    if (others.length) this.formError.set({ text: others.join(' ') });
-    else if (!hasFieldError) this.formError.set(apiErrorMessage(err));
+    this.formError.set(joinFieldErrors(others) ?? (hasFieldError ? null : apiErrorMessage(err)));
     if (!hasFieldError) restoreSubmitFocus(this.injector, () => this.formEl?.nativeElement);
   }
 

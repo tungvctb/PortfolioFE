@@ -1,10 +1,10 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, Injector, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { UiText, UiTextPipe } from '../../../../i18n/ui-text';
+import { TranslatePipe } from '@ngx-translate/core';
+import { TextKey, UiText, UiTextPipe } from '../../../../i18n/ui-text';
 import { AuthService } from '../../../services/auth.service';
-import { apiErrorMessage, apiFieldErrors } from '../../../utils/api-error';
+import { apiErrorMessage, apiFieldErrors, joinFieldErrors } from '../../../utils/api-error';
 import { passwordError } from '../../../utils/auth-rules';
 import { focusAfterRender, restoreSubmitFocus } from '../../../utils/focus';
 import { InputFieldComponent } from '../../form/input/input-field.component';
@@ -26,12 +26,6 @@ const isEmail = (v: string) => {
   return i > 0 && i < v.length - 1 && i === v.lastIndexOf('@');
 };
 
-/** Tìm ô theo tên field của server ("Username", "$.fullName"...). */
-const toField = (name: unknown): Field | undefined =>
-  typeof name === 'string'
-    ? FIELDS.find((f) => f.toLowerCase() === name.replace(/^\$\./, '').toLowerCase())
-    : undefined;
-
 // FormsModule chặn trình duyệt tự gửi form, tránh đưa mật khẩu lên URL
 @Component({
   selector: 'app-signup-form',
@@ -43,6 +37,7 @@ const toField = (name: unknown): Field | undefined =>
     InputFieldComponent,
     LabelComponent,
     PasswordFieldComponent,
+    TranslatePipe,
     UiTextPipe,
   ],
   templateUrl: './signup-form.component.html',
@@ -88,14 +83,14 @@ export class SignupFormComponent {
   }
 
   private validate(v: Record<Field, string>): Errors {
-    const text = (s: string, name: string): UiText | undefined =>
-      !s ? { text: `${name} không được để trống.` }
-      : s.length > 255 ? { text: `${name} không được vượt quá 255 ký tự.` }
-      : undefined;
+    const check = (s: string, required: TextKey, maxLength: TextKey): UiText | undefined =>
+      !s ? { key: required } : s.length > 255 ? { key: maxLength } : undefined;
     return {
-      username: text(v.username, 'Tên đăng nhập'),
-      fullName: text(v.fullName, 'Họ tên'),
-      email: text(v.email, 'Email') ?? (isEmail(v.email) ? undefined : { text: 'Email không đúng định dạng.' }),
+      username: check(v.username, 'validation.username.required', 'validation.username.maxLength'),
+      fullName: check(v.fullName, 'validation.fullName.required', 'validation.fullName.maxLength'),
+      email:
+        check(v.email, 'validation.email.required', 'validation.email.maxLength') ??
+        (isEmail(v.email) ? undefined : { key: 'validation.email.format' }),
       password: passwordError(v.password) ?? undefined,
     };
   }
@@ -110,30 +105,17 @@ export class SignupFormComponent {
 
   private handleError(err: unknown) {
     const errors: Errors = {};
-    const others: string[] = [];
-
-    // 400 từ validator: mảng { field, error }, câu tiếng Việt nên hiện nguyên văn
+    const others: UiText[] = [];
     for (const { field, error } of apiFieldErrors(err)) {
-      const key = toField(field);
-      if (key) errors[key] ??= { text: error };
-      else if (error) others.push(error);
-    }
-    // Field không khớp ô nào thì hiện câu của server ở vùng lỗi chung
-    let message = others.join(' ');
-
-    // 400 do ASP.NET tự bắt: errors là object, câu tiếng Anh nên thay bằng câu chung
-    const raw = err instanceof HttpErrorResponse && err.status === 400 ? err.error?.errors : null;
-    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
-      for (const key of Object.keys(raw)) {
-        const f = toField(key);
-        if (f) errors[f] = { text: 'Giá trị chưa hợp lệ.' };
-      }
-      message = 'Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.';
+      // Server trả field viết hoa chữ đầu (FullName), so không phân biệt hoa thường
+      const name = FIELDS.find((f) => f.toLowerCase() === field.toLowerCase());
+      if (name) errors[name] ??= error;
+      else others.push(error);
     }
 
     // Trùng tài khoản (detail), 429, mất máy chủ: vùng lỗi chung, giữ dữ liệu đã nhập
     const hasFieldError = this.showErrors(errors);
-    this.formError.set(message ? { text: message } : hasFieldError ? null : apiErrorMessage(err));
+    this.formError.set(joinFieldErrors(others) ?? (hasFieldError ? null : apiErrorMessage(err)));
     if (!hasFieldError) restoreSubmitFocus(this.injector, () => this.formEl()?.nativeElement);
   }
 }

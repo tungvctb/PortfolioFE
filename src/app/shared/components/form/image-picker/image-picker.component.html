@@ -33,7 +33,7 @@
         accept="image/jpeg,image/png,image/webp"
         class="sr-only"
         tabindex="-1"
-        aria-label="Chọn file ảnh"
+        [attr.aria-label]="'images.chooseFile' | translate"
         [disabled]="disabled"
         (change)="onPick($event)"
       />
@@ -43,7 +43,7 @@
         (click)="fileInput.click()"
         class="px-3 py-2 text-sm font-medium text-gray-700 bg-white rounded-lg ring-1 ring-inset ring-gray-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gray-800 dark:text-gray-400 dark:ring-gray-700 dark:hover:bg-white/[0.03]"
       >
-        {{ file() || (currentUrl && !removed()) ? 'Đổi ảnh' : 'Chọn ảnh' }}
+        {{ (file() || (currentUrl && !removed()) ? 'images.change' : 'images.choose') | translate }}
       </button>
       @if (file()) {
       <button
@@ -52,7 +52,7 @@
         (click)="clearFile()"
         class="px-3 py-2 text-sm font-medium text-gray-700 bg-white rounded-lg ring-1 ring-inset ring-gray-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gray-800 dark:text-gray-400 dark:ring-gray-700 dark:hover:bg-white/[0.03]"
       >
-        Bỏ chọn
+        {{ 'images.clear' | translate }}
       </button>
       } @else if (currentUrl && !removed()) {
       <button
@@ -61,7 +61,7 @@
         (click)="markRemove(true)"
         class="px-3 py-2 text-sm font-medium rounded-lg text-error-500 ring-1 ring-inset ring-error-500/40 hover:bg-error-50 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-error-500/15"
       >
-        Gỡ ảnh
+        {{ 'images.remove' | translate }}
       </button>
       } @else if (currentUrl && removed()) {
       <button
@@ -70,32 +70,32 @@
         (click)="markRemove(false)"
         class="px-3 py-2 text-sm font-medium text-gray-700 bg-white rounded-lg ring-1 ring-inset ring-gray-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gray-800 dark:text-gray-400 dark:ring-gray-700 dark:hover:bg-white/[0.03]"
       >
-        Giữ ảnh cũ
+        {{ 'images.keepOld' | translate }}
       </button>
       }
     </div>
 
     @if (removed() && !file()) {
-    <p class="text-xs text-gray-500 dark:text-gray-400">Ảnh sẽ được gỡ khi bấm Lưu.</p>
+    <p class="text-xs text-gray-500 dark:text-gray-400">{{ 'images.removeHint' | translate }}</p>
     } @else {
-    <p class="text-xs text-gray-500 dark:text-gray-400">JPEG, PNG hoặc WebP, tối đa 5 MB.</p>
+    <p class="text-xs text-gray-500 dark:text-gray-400">{{ 'images.hint' | translate }}</p>
     }
 
     @if (progress !== null) {
     <div>
       <div
         role="progressbar"
-        aria-label="Tiến độ tải ảnh"
+        [attr.aria-label]="'images.progress' | translate"
         aria-valuemin="0"
         aria-valuemax="100"
         [attr.aria-valuenow]="progress < 100 ? progress : null"
-        [attr.aria-valuetext]="progress < 100 ? progress + '%' : 'Đang xử lý ảnh'"
+        [attr.aria-valuetext]="progress < 100 ? progress + '%' : ('images.processingLabel' | translate)"
         class="h-1.5 overflow-hidden bg-gray-200 rounded-full dark:bg-gray-800"
       >
         <div class="h-full transition-all bg-brand-500" [style.width.%]="progress"></div>
       </div>
       <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-        {{ progress < 100 ? 'Đang tải ảnh ' + progress + '%' : 'Đang xử lý ảnh...' }}
+        {{ (progress < 100 ? 'images.uploading' : 'images.processing') | translate: { percent: progress } }}
       </p>
     </div>
     }
@@ -104,6 +104,6 @@
 
 <div role="alert">
   @if (localError() || error) {
-  <p class="mt-1.5 text-xs text-error-500 wrap-anywhere">{{ localError() || error }}</p>
+  <p class="mt-1.5 text-xs text-error-500 wrap-anywhere">{{ (localError() | uiText) || error }}</p>
   }
 </div>

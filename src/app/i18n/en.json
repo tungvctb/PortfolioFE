@@ -1,6 +1,33 @@
 {
   "common": {
     "close": "Close",
+    "loading": "Loading...",
+    "loadingList": "Loading list...",
+    "listLoadFailed": "Could not load the list",
+    "saveFailed": "Could not save",
+    "deleteFailed": "Could not delete",
+    "noPermission": "No permission",
+    "action": {
+      "retry": "Try again",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving...",
+      "delete": "Delete",
+      "deleting": "Deleting...",
+      "edit": "Edit",
+      "editItem": "Edit {{name}}",
+      "deleteItem": "Delete {{name}}"
+    },
+    "reloading": "Reloading...",
+    "changesSaved": "Changes saved",
+    "noPermissionHint": "You do not have permission to do this. If you were just given access, sign out and sign in again.",
+    "hidden": "Hidden",
+    "showOnSite": "Show on the public site",
+    "showOnSiteHint": "When off, visitors cannot see it. Only administrators can, on this page.",
+    "hideInstead": "If you only want to keep visitors from seeing it, hide it instead.",
+    "role": "Role",
+    "noRole": "No role",
+    "technologies": "Technologies",
     "skillLevel": {
       "basic": "Basic",
       "working": "Working knowledge",
@@ -24,6 +51,8 @@
     "account": "Account {{username}}",
     "signOut": "Sign out",
     "toggleTheme": "Switch between light and dark theme",
+    "otherLanguage": "VI",
+    "switchLanguage": "Chuyển sang tiếng Việt",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "breadcrumb": {
@@ -57,7 +86,7 @@
     "projectNotFound": "Project not found | Portfolio",
     "overview": "Overview | Portfolio",
     "projects": "Projects | Portfolio",
-    "users": "Manage users | Portfolio",
+    "users": "Users | Portfolio",
     "skills": "Skills | Portfolio",
     "experiences": "Experience | Portfolio",
     "signIn": "Sign in | Portfolio",
@@ -65,6 +94,199 @@
     "forgotPassword": "Forgot password | Portfolio",
     "resetPassword": "Reset password | Portfolio",
     "notFound": "Page not found | Portfolio"
+  },
+  "home": {
+    "headline": ".NET and Angular developer",
+    "intro": "I work on an HR management system for businesses, from business analysis and database design to coding, testing and CI/CD deployment. Before that, I worked on an order management system built as microservices with .NET, gRPC and Redis. This site is a personal project that I built myself with .NET 10, Angular 21 and PostgreSQL.",
+    "browseProjects": "Browse projects",
+    "featured": {
+      "title": "Featured projects",
+      "viewAll": "View all"
+    },
+    "skills": {
+      "title": "Skills",
+      "loading": "Loading skills...",
+      "loadError": "Could not load skills.",
+      "otherGroup": "Other",
+      "level": "Level:"
+    },
+    "experience": {
+      "title": "Experience",
+      "loading": "Loading experience...",
+      "loadError": "Could not load experience.",
+      "period": "Period:"
+    }
+  },
+  "publicProjects": {
+    "title": "Projects",
+    "loadError": "Could not load projects.",
+    "empty": "No projects yet.",
+    "github": "GitHub",
+    "demo": "Demo",
+    "detail": {
+      "back": "Back to projects",
+      "notFoundTitle": "Project not found",
+      "notFoundDescription": "This project does not exist or has not been published.",
+      "backToProjects": "Go to all projects",
+      "loadError": "Could not load the project.",
+      "createdOn": "Created on {{date}}",
+      "sourceCode": "Source code on GitHub",
+      "liveDemo": "View live demo"
+    }
+  },
+  "projects": {
+    "listTitle": "Project list",
+    "add": "Add project",
+    "empty": "No projects yet.",
+    "emptyHint": "Press “Add project” to create the first one.",
+    "published": "Published",
+    "draft": "Draft",
+    "sortOrder": "Order: {{order}}",
+    "createdOn": "Created: {{date}}",
+    "demoLink": "Demo: {{url}}",
+    "notice": {
+      "added": "Project added",
+      "deleted": "Project deleted",
+      "notFound": "Project not found",
+      "missing": "“{{name}}” no longer exists. Someone else may have deleted it."
+    },
+    "deleteDialog": {
+      "title": "Delete project?",
+      "message": "Project {{name}} will be deleted and cannot be restored."
+    },
+    "form": {
+      "editTitle": "Edit project",
+      "title": "Title",
+      "titlePlaceholder": "Project name",
+      "description": "Description",
+      "descriptionPlaceholder": "What the project does and which technologies it uses",
+      "githubUrl": "GitHub link",
+      "githubUrlPlaceholder": "https://github.com/name/repo",
+      "image": "Cover image",
+      "demoUrl": "Demo link",
+      "demoUrlPlaceholder": "https://your-project.vercel.app",
+      "technologiesHint": "Separate with commas, 20 technologies at most.",
+      "sortOrder": "Order",
+      "sortOrderHint": "Lower numbers come first, from 0 to 100000.",
+      "published": "Show publicly",
+      "publishedHint": "Off = draft, only you can see it.",
+      "imageUploadFailed": "The project details were saved, but the image could not be uploaded: {{reason}} Press Save to try again.",
+      "imageRemoveFailed": "The project details were saved, but the image could not be removed: {{reason}} Press Save to try again."
+    },
+    "errors": {
+      "titleRequired": "Title is required.",
+      "titleTooLong": "Title must not exceed 100 characters.",
+      "descriptionTooLong": "Description must not exceed 5000 characters.",
+      "githubUrlTooLong": "GitHub link must not exceed 500 characters.",
+      "githubUrlInvalid": "GitHub link must be a full address starting with http:// or https://.",
+      "demoUrlTooLong": "Demo link must not exceed 500 characters.",
+      "demoUrlInvalid": "Demo link must be a full address starting with http:// or https://.",
+      "tooManyTechnologies": "{{max}} technologies at most.",
+      "technologyTooLong": "Each technology must not exceed 50 characters.",
+      "technologyDuplicate": "Technologies must not be repeated.",
+      "sortOrderInvalid": "Order must be a whole number from 0 to {{max}}."
+    }
+  },
+  "images": {
+    "chooseFile": "Choose an image file",
+    "choose": "Choose image",
+    "change": "Change image",
+    "clear": "Clear selection",
+    "remove": "Remove image",
+    "keepOld": "Keep current image",
+    "removeHint": "The image will be removed when you press Save.",
+    "hint": "JPEG, PNG or WebP, 5 MB at most.",
+    "progress": "Image upload progress",
+    "uploading": "Uploading image {{percent}}%",
+    "processing": "Processing image...",
+    "processingLabel": "Processing image",
+    "wrongType": "Only JPEG, PNG or WebP images are accepted.",
+    "emptyFile": "The image file is empty."
+  },
+  "skills": {
+    "listTitle": "Skill list",
+    "add": "Add skill",
+    "empty": "No skills yet.",
+    "emptyHint": "Press “Add skill” to create the first one.",
+    "category": "Group: {{category}}",
+    "noCategory": "Group: None",
+    "level": "Level: {{level}}",
+    "sortOrder": "Order: {{order}}",
+    "notice": {
+      "added": "Skill added",
+      "deleted": "Skill deleted",
+      "notFound": "Skill not found",
+      "missing": "“{{name}}” has been deleted, possibly by someone else. The list has been reloaded."
+    },
+    "deleteDialog": {
+      "title": "Delete skill?",
+      "message": "Skill {{name}} will be deleted and cannot be restored."
+    },
+    "form": {
+      "editTitle": "Edit skill",
+      "name": "Skill name",
+      "namePlaceholder": "Example: Angular",
+      "category": "Group",
+      "categoryPlaceholder": "Example: Frontend",
+      "categoryHint": "To add to an existing group, type its name exactly. Leave empty if no group is needed.",
+      "categoryHintWithList": "To add to an existing group, type its name exactly. Existing groups: {{categories}}.",
+      "level": "Level",
+      "sortOrder": "Order",
+      "sortOrderHint": "Lower numbers come first, from 0 to 9999. To place it between 10 and 20, enter 15."
+    },
+    "errors": {
+      "nameRequired": "Skill name is required.",
+      "nameTooLong": "Skill name must not exceed {{max}} characters.",
+      "categoryTooLong": "Group must not exceed {{max}} characters.",
+      "levelRequired": "Please choose a level.",
+      "sortOrderInvalid": "Order must be a whole number from 0 to {{max}}."
+    }
+  },
+  "experiences": {
+    "listTitle": "Experience list",
+    "add": "Add experience",
+    "empty": "No experience yet.",
+    "emptyHint": "Press “Add experience” to create the first entry.",
+    "notice": {
+      "added": "Experience added",
+      "deleted": "Experience deleted",
+      "notFound": "Experience not found",
+      "missing": "“{{name}}” has been deleted, possibly by someone else. The list has been reloaded."
+    },
+    "deleteDialog": {
+      "title": "Delete experience?",
+      "message": "{{name}} will be deleted and cannot be restored."
+    },
+    "form": {
+      "editTitle": "Edit experience",
+      "type": "Type",
+      "title": "Job title or field of study",
+      "titlePlaceholder": "Example: .NET Developer",
+      "organization": "Company or school",
+      "organizationPlaceholder": "Example: Company A",
+      "startDate": "Start date",
+      "startDateHint": "If you do not remember the day, choose the 1st of the month.",
+      "endDate": "End date",
+      "endDateNotNeeded": "No end date needed while ongoing.",
+      "current": "Ongoing (work or study)",
+      "currentHint": "When on, the end date is locked and shown as “present”.",
+      "description": "Description",
+      "descriptionPlaceholder": "What you did and which technologies you used. Line breaks are kept.",
+      "descriptionHint": "5000 characters at most."
+    },
+    "errors": {
+      "typeRequired": "Please choose a type.",
+      "titleRequired": "Job title is required.",
+      "titleTooLong": "Job title must not exceed {{max}} characters.",
+      "organizationRequired": "Company or school is required.",
+      "organizationTooLong": "Company or school must not exceed {{max}} characters.",
+      "descriptionTooLong": "Description must not exceed {{max}} characters.",
+      "startDateRequired": "Please enter a start date.",
+      "startDateInvalid": "Start date is not valid.",
+      "endDateRequired": "Please enter an end date, or choose “Ongoing”.",
+      "endDateInvalid": "End date is not valid.",
+      "endDateBeforeStart": "End date must be on or after the start date."
+    }
   },
   "features": {
     "projects": {
@@ -99,6 +321,177 @@
       "letter": "Password must contain at least one letter.",
       "bytes": "Password is too long: 72 bytes at most (accented characters take several bytes).",
       "digit": "Password must contain at least one digit."
+    },
+    "username": {
+      "required": "Username is required.",
+      "maxLength": "Username must not exceed 255 characters."
+    },
+    "fullName": {
+      "required": "Full name is required.",
+      "maxLength": "Full name must not exceed 255 characters."
+    },
+    "email": {
+      "required": "Email is required.",
+      "maxLength": "Email must not exceed 255 characters.",
+      "format": "Email format is not valid."
+    },
+    "invalidValue": "This value is not valid.",
+    "invalidForm": "Some information is not valid. Please check it again."
+  },
+  "auth": {
+    "tagline": "Where the content of this personal portfolio is managed.",
+    "username": "Username",
+    "usernamePlaceholder": "Enter your username",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "passwordHint": "8 to 72 characters, with at least one letter and one digit.",
+    "email": "Email",
+    "emailPlaceholder": "Enter your email",
+    "fullName": "Full name",
+    "fullNamePlaceholder": "Enter your full name",
+    "backToSignIn": "Back to sign in",
+    "signIn": {
+      "title": "Sign in",
+      "description": "Enter your username and password to continue.",
+      "usernameRequired": "Please enter your username.",
+      "passwordRequired": "Please enter your password.",
+      "remember": "Keep me signed in",
+      "forgotPassword": "Forgot password?",
+      "failed": "Could not sign in",
+      "submitting": "Signing in...",
+      "noAccount": "Don't have an account?"
+    },
+    "signUp": {
+      "title": "Sign up",
+      "description": "Enter your details to create an account.",
+      "doneTitle": "Account created",
+      "doneMessage": "New accounts have no admin permissions. Ask an administrator to grant you access, then sign in.",
+      "goToSignIn": "Go to sign in",
+      "failed": "Could not sign up",
+      "submitting": "Signing up...",
+      "haveAccount": "Already have an account?"
+    },
+    "forgotPassword": {
+      "title": "Forgot password",
+      "description": "Enter your account email to request a password reset.",
+      "emailRequired": "Please enter your email.",
+      "doneTitle": "Request received",
+      "doneNote": "The system does not send emails automatically yet. If you do not receive a link, please contact an administrator.",
+      "failed": "Could not send the request",
+      "submit": "Send request",
+      "submitting": "Sending...",
+      "remembered": "Remembered your password?"
+    },
+    "resetPassword": {
+      "title": "Reset password",
+      "description": "Enter a new password for your account.",
+      "newPassword": "New password",
+      "newPasswordPlaceholder": "Enter a new password",
+      "confirm": "Confirm new password",
+      "confirmRequired": "Please confirm your new password.",
+      "confirmMismatch": "The passwords do not match.",
+      "invalidLinkTitle": "Invalid link",
+      "invalidLinkMessage": "This password reset link is incomplete. Please request a new one.",
+      "requestNewLink": "Request a new link",
+      "doneTitle": "Password changed",
+      "doneMessage": "Your password has been reset. Please sign in with your new password.",
+      "failed": "Could not change the password",
+      "submit": "Change password"
+    }
+  },
+  "overview": {
+    "title": "Overview",
+    "description": "What the admin area has and does not have yet.",
+    "available": {
+      "title": "Content you can manage",
+      "description": "Live data in the system, editable right here.",
+      "badge": "In use",
+      "noPermission": "Your account does not have permission to view this section.",
+      "openPage": "Open {{name}}"
+    },
+    "count": {
+      "loading": "Loading count...",
+      "label": "Current count",
+      "loadFailed": "Could not load the count."
+    },
+    "missing": {
+      "title": "Not available yet",
+      "description": "These sections have not been built: no management page and no data yet.",
+      "badge": "Not built"
+    },
+    "account": {
+      "title": "Your account",
+      "noRoleTitle": "No access granted yet",
+      "noRoleMessage": "This account has no role. Some pages will not open. Ask an administrator to assign you a role.",
+      "noEmail": "No email",
+      "permissions": "Permissions ({{count}})",
+      "noPermissions": "No permissions",
+      "note": "Permissions are set when you sign in. If your role or permissions change, sign out and sign in again."
+    }
+  },
+  "users": {
+    "title": "User list",
+    "noPermission": "You do not have permission to view this page.",
+    "empty": "No users yet.",
+    "emptyFiltered": "No users match the filters.",
+    "createdAt": "Created:",
+    "filter": {
+      "search": "Search",
+      "searchPlaceholder": "Username, full name or email",
+      "status": "Status",
+      "all": "All",
+      "clear": "Clear filters"
+    },
+    "badge": {
+      "active": "Active",
+      "locked": "Locked",
+      "lockedUntil": "Locked until {{time}}",
+      "you": "You",
+      "system": "System",
+      "emailNotConfirmed": "Email not confirmed"
+    },
+    "action": {
+      "assignRoles": "Assign roles",
+      "assignRolesTo": "Assign roles to {{username}}",
+      "lock": "Lock",
+      "lockUser": "Lock {{username}}",
+      "locking": "Locking...",
+      "unlock": "Unlock",
+      "unlockUser": "Unlock {{username}}"
+    },
+    "paging": {
+      "label": "Pagination",
+      "status": "Page {{page}} / {{totalPages}}, {{total}} in total",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "confirm": {
+      "lockTitle": "Lock this account?",
+      "lockMessage": "{{username}} will not be able to sign in, and all their sign-in sessions will be revoked. Sessions that are already open can still use other features for up to 15 minutes.",
+      "lockFailed": "Could not lock",
+      "deleteTitle": "Delete this user?",
+      "deleteMessage": "{{username}} will be deleted along with their roles and all sign-in sessions. This cannot be undone. This person can still sign up again. To block them completely, use Lock instead."
+    },
+    "notice": {
+      "rolesSaved": "Roles saved",
+      "locked": "Account locked",
+      "unlocked": "Account unlocked",
+      "unlockFailed": "Could not unlock",
+      "deleted": "User deleted",
+      "missing": "User not found",
+      "missingMessage": "“{{username}}” no longer exists. Someone else may have deleted it."
+    },
+    "roles": {
+      "user": "User:",
+      "loadFailed": "Could not load data",
+      "legend": "Roles of this user",
+      "permissions": "Permissions: {{permissions}}",
+      "cannotAssign": "You cannot grant or remove this role because it has permissions you do not have.",
+      "protectedAdmin": "The Admin role cannot be removed from the system account.",
+      "empty": "There are no roles to assign.",
+      "grantAdminTitle": "Granting the Admin role",
+      "grantAdminMessage": "This person will have full access, including locking and deleting other users.",
+      "delayNote": "New permissions take effect within 15 minutes, or as soon as this person signs in again."
     }
   },
   "errors": {

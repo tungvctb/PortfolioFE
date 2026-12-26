@@ -23,8 +23,33 @@ export function apiErrorMessage(err: unknown): UiText {
   return { key: 'errors.unknown' };
 }
 
-/** Lỗi 400 từ validator: errors là mảng { field, error }, error là câu của backend nên giữ dạng chuỗi. Dạng khác trả mảng rỗng. */
-export function apiFieldErrors(err: unknown): { field: string; error: string }[] {
+export interface ApiFieldError {
+  /** Tên ô theo cách viết của server ("Title", "title", "technologies[0]"), rỗng nếu là lỗi chung. */
+  field: string;
+  error: UiText;
+}
+
+/**
+ * Lỗi từng ô trong lỗi 400. Validator trả mảng { field, error }, error là câu của backend nên giữ nguyên văn.
+ * ASP.NET tự bắt (thiếu trường, JSON sai) trả object { "$.title": [câu kỹ thuật tiếng Anh] }: thay bằng câu của giao diện.
+ */
+export function apiFieldErrors(err: unknown): ApiFieldError[] {
   if (!(err instanceof HttpErrorResponse) || err.status !== 400) return [];
-  return Array.isArray(err.error?.errors) ? err.error.errors : [];
+  const errors: unknown = err.error?.errors;
+  if (Array.isArray(errors)) return errors.map(({ field, error }) => ({ field: field ?? '', error: { text: error ?? '' } }));
+  if (!errors || typeof errors !== 'object') return [];
+  return [
+    ...Object.keys(errors).map((name): ApiFieldError => ({
+      field: name.replace(/^\$\.?/, ''),
+      error: { key: 'validation.invalidValue' },
+    })),
+    { field: '', error: { key: 'validation.invalidForm' } },
+  ];
+}
+
+/** Gộp các lỗi 400 không khớp ô nào thành một câu ở vùng lỗi chung. Không có thì null. */
+export function joinFieldErrors(errors: UiText[]): UiText | null {
+  if (errors.some((error) => 'key' in error)) return { key: 'validation.invalidForm' };
+  const text = errors.map((error) => ('text' in error ? error.text : '')).filter(Boolean).join(' ');
+  return text ? { text } : null;
 }

@@ -1,6 +1,33 @@
 {
   "common": {
     "close": "Đóng",
+    "loading": "Đang tải...",
+    "loadingList": "Đang tải danh sách...",
+    "listLoadFailed": "Không tải được danh sách",
+    "saveFailed": "Chưa lưu được",
+    "deleteFailed": "Chưa xóa được",
+    "noPermission": "Không có quyền",
+    "action": {
+      "retry": "Thử lại",
+      "cancel": "Hủy",
+      "save": "Lưu",
+      "saving": "Đang lưu...",
+      "delete": "Xóa",
+      "deleting": "Đang xóa...",
+      "edit": "Sửa",
+      "editItem": "Sửa {{name}}",
+      "deleteItem": "Xóa {{name}}"
+    },
+    "reloading": "Đang tải lại...",
+    "changesSaved": "Đã lưu thay đổi",
+    "noPermissionHint": "Bạn không có quyền thực hiện thao tác này. Nếu vừa được cấp quyền, hãy đăng xuất rồi đăng nhập lại.",
+    "hidden": "Đang ẩn",
+    "showOnSite": "Hiện trên trang công khai",
+    "showOnSiteHint": "Tắt thì khách không thấy, chỉ người quản trị thấy trong trang này.",
+    "hideInstead": "Chỉ muốn khách không thấy thì hãy ẩn mục này.",
+    "role": "Role",
+    "noRole": "Chưa có role",
+    "technologies": "Công nghệ",
     "skillLevel": {
       "basic": "Cơ bản",
       "working": "Làm được việc",
@@ -24,6 +51,8 @@
     "account": "Tài khoản {{username}}",
     "signOut": "Đăng xuất",
     "toggleTheme": "Đổi giao diện sáng/tối",
+    "otherLanguage": "EN",
+    "switchLanguage": "Switch to English",
     "showPassword": "Hiện mật khẩu",
     "hidePassword": "Ẩn mật khẩu",
     "breadcrumb": {
@@ -66,6 +95,199 @@
     "resetPassword": "Đặt lại mật khẩu | Portfolio",
     "notFound": "Không tìm thấy trang | Portfolio"
   },
+  "home": {
+    "headline": "Lập trình viên .NET và Angular",
+    "intro": "Tôi làm hệ thống quản lý nhân sự cho doanh nghiệp, từ phân tích nghiệp vụ, thiết kế cơ sở dữ liệu tới viết code, kiểm thử và triển khai CI/CD. Trước đó tôi làm hệ thống quản lý đơn hàng theo kiến trúc microservices với .NET, gRPC và Redis. Trang này là dự án cá nhân, tự viết bằng .NET 10, Angular 21 và PostgreSQL.",
+    "browseProjects": "Xem các project",
+    "featured": {
+      "title": "Project nổi bật",
+      "viewAll": "Xem tất cả"
+    },
+    "skills": {
+      "title": "Kỹ năng",
+      "loading": "Đang tải kỹ năng...",
+      "loadError": "Không tải được danh sách kỹ năng.",
+      "otherGroup": "Khác",
+      "level": "Mức độ:"
+    },
+    "experience": {
+      "title": "Kinh nghiệm",
+      "loading": "Đang tải kinh nghiệm...",
+      "loadError": "Không tải được danh sách kinh nghiệm.",
+      "period": "Thời gian:"
+    }
+  },
+  "publicProjects": {
+    "title": "Project",
+    "loadError": "Không tải được danh sách project.",
+    "empty": "Chưa có project nào.",
+    "github": "GitHub",
+    "demo": "Demo",
+    "detail": {
+      "back": "Quay lại danh sách",
+      "notFoundTitle": "Không tìm thấy project",
+      "notFoundDescription": "Project này không tồn tại hoặc chưa được công khai.",
+      "backToProjects": "Về danh sách project",
+      "loadError": "Không tải được project.",
+      "createdOn": "Tạo ngày {{date}}",
+      "sourceCode": "Mã nguồn GitHub",
+      "liveDemo": "Xem bản chạy thử"
+    }
+  },
+  "projects": {
+    "listTitle": "Danh sách project",
+    "add": "Thêm project",
+    "empty": "Chưa có project nào.",
+    "emptyHint": "Bấm “Thêm project” để tạo project đầu tiên.",
+    "published": "Đang hiện",
+    "draft": "Nháp",
+    "sortOrder": "Thứ tự: {{order}}",
+    "createdOn": "Ngày tạo: {{date}}",
+    "demoLink": "Demo: {{url}}",
+    "notice": {
+      "added": "Đã thêm project",
+      "deleted": "Đã xóa project",
+      "notFound": "Không tìm thấy project",
+      "missing": "“{{name}}” không còn tồn tại, có thể người khác đã xóa."
+    },
+    "deleteDialog": {
+      "title": "Xóa project?",
+      "message": "Project {{name}} sẽ bị xóa và không khôi phục được."
+    },
+    "form": {
+      "editTitle": "Sửa project",
+      "title": "Tiêu đề",
+      "titlePlaceholder": "Tên project",
+      "description": "Mô tả",
+      "descriptionPlaceholder": "Project làm gì, dùng công nghệ nào",
+      "githubUrl": "Link GitHub",
+      "githubUrlPlaceholder": "https://github.com/ten/repo",
+      "image": "Ảnh bìa",
+      "demoUrl": "Link demo",
+      "demoUrlPlaceholder": "https://ten-project.vercel.app",
+      "technologiesHint": "Ngăn cách bằng dấu phẩy, tối đa 20 công nghệ.",
+      "sortOrder": "Thứ tự",
+      "sortOrderHint": "Số nhỏ hiện trước, từ 0 đến 100000.",
+      "published": "Hiện công khai",
+      "publishedHint": "Tắt = nháp, chỉ bạn thấy.",
+      "imageUploadFailed": "Đã lưu thông tin project nhưng chưa tải được ảnh: {{reason}} Bấm Lưu để thử lại.",
+      "imageRemoveFailed": "Đã lưu thông tin project nhưng chưa gỡ được ảnh: {{reason}} Bấm Lưu để thử lại."
+    },
+    "errors": {
+      "titleRequired": "Tiêu đề không được để trống.",
+      "titleTooLong": "Tiêu đề không được vượt quá 100 ký tự.",
+      "descriptionTooLong": "Mô tả không được vượt quá 5000 ký tự.",
+      "githubUrlTooLong": "Link GitHub không được vượt quá 500 ký tự.",
+      "githubUrlInvalid": "Link GitHub phải là địa chỉ đầy đủ, bắt đầu bằng http:// hoặc https://.",
+      "demoUrlTooLong": "Link demo không được vượt quá 500 ký tự.",
+      "demoUrlInvalid": "Link demo phải là địa chỉ đầy đủ, bắt đầu bằng http:// hoặc https://.",
+      "tooManyTechnologies": "Tối đa {{max}} công nghệ.",
+      "technologyTooLong": "Mỗi công nghệ không được vượt quá 50 ký tự.",
+      "technologyDuplicate": "Công nghệ không được trùng nhau.",
+      "sortOrderInvalid": "Thứ tự phải là số nguyên từ 0 đến {{max}}."
+    }
+  },
+  "images": {
+    "chooseFile": "Chọn file ảnh",
+    "choose": "Chọn ảnh",
+    "change": "Đổi ảnh",
+    "clear": "Bỏ chọn",
+    "remove": "Gỡ ảnh",
+    "keepOld": "Giữ ảnh cũ",
+    "removeHint": "Ảnh sẽ được gỡ khi bấm Lưu.",
+    "hint": "JPEG, PNG hoặc WebP, tối đa 5 MB.",
+    "progress": "Tiến độ tải ảnh",
+    "uploading": "Đang tải ảnh {{percent}}%",
+    "processing": "Đang xử lý ảnh...",
+    "processingLabel": "Đang xử lý ảnh",
+    "wrongType": "Chỉ nhận ảnh JPEG, PNG hoặc WebP.",
+    "emptyFile": "File ảnh rỗng."
+  },
+  "skills": {
+    "listTitle": "Danh sách kỹ năng",
+    "add": "Thêm kỹ năng",
+    "empty": "Chưa có kỹ năng nào.",
+    "emptyHint": "Bấm “Thêm kỹ năng” để tạo kỹ năng đầu tiên.",
+    "category": "Nhóm: {{category}}",
+    "noCategory": "Nhóm: Chưa có",
+    "level": "Mức độ: {{level}}",
+    "sortOrder": "Thứ tự: {{order}}",
+    "notice": {
+      "added": "Đã thêm kỹ năng",
+      "deleted": "Đã xóa kỹ năng",
+      "notFound": "Không tìm thấy kỹ năng",
+      "missing": "“{{name}}” đã bị xóa, có thể bởi người khác. Danh sách đã được tải lại."
+    },
+    "deleteDialog": {
+      "title": "Xóa kỹ năng?",
+      "message": "Kỹ năng {{name}} sẽ bị xóa và không khôi phục được."
+    },
+    "form": {
+      "editTitle": "Sửa kỹ năng",
+      "name": "Tên kỹ năng",
+      "namePlaceholder": "Ví dụ: Angular",
+      "category": "Nhóm",
+      "categoryPlaceholder": "Ví dụ: Frontend",
+      "categoryHint": "Gõ giống hệt nhóm đã có để gom chung. Để trống nếu không cần nhóm.",
+      "categoryHintWithList": "Gõ giống hệt nhóm đã có để gom chung. Nhóm đang có: {{categories}}.",
+      "level": "Mức độ",
+      "sortOrder": "Thứ tự",
+      "sortOrderHint": "Số nhỏ hiện trước, từ 0 tới 9999. Muốn chen giữa 10 và 20 thì gõ 15."
+    },
+    "errors": {
+      "nameRequired": "Tên kỹ năng không được để trống.",
+      "nameTooLong": "Tên kỹ năng không được vượt quá {{max}} ký tự.",
+      "categoryTooLong": "Nhóm không được vượt quá {{max}} ký tự.",
+      "levelRequired": "Vui lòng chọn mức độ.",
+      "sortOrderInvalid": "Thứ tự phải là số nguyên từ 0 tới {{max}}."
+    }
+  },
+  "experiences": {
+    "listTitle": "Danh sách kinh nghiệm",
+    "add": "Thêm kinh nghiệm",
+    "empty": "Chưa có kinh nghiệm nào.",
+    "emptyHint": "Bấm “Thêm kinh nghiệm” để tạo mục đầu tiên.",
+    "notice": {
+      "added": "Đã thêm kinh nghiệm",
+      "deleted": "Đã xóa kinh nghiệm",
+      "notFound": "Không tìm thấy kinh nghiệm",
+      "missing": "“{{name}}” đã bị xóa, có thể bởi người khác. Danh sách đã được tải lại."
+    },
+    "deleteDialog": {
+      "title": "Xóa kinh nghiệm?",
+      "message": "{{name}} sẽ bị xóa và không khôi phục được."
+    },
+    "form": {
+      "editTitle": "Sửa kinh nghiệm",
+      "type": "Loại",
+      "title": "Chức danh hoặc ngành học",
+      "titlePlaceholder": "Ví dụ: Lập trình viên .NET",
+      "organization": "Công ty hoặc trường",
+      "organizationPlaceholder": "Ví dụ: Công ty A",
+      "startDate": "Ngày bắt đầu",
+      "startDateHint": "Không nhớ ngày thì chọn ngày 1 của tháng.",
+      "endDate": "Ngày kết thúc",
+      "endDateNotNeeded": "Đang làm nên không cần ngày kết thúc.",
+      "current": "Đang làm (hoặc đang học)",
+      "currentHint": "Bật thì ô ngày kết thúc bị khóa và hiện là “nay”.",
+      "description": "Mô tả",
+      "descriptionPlaceholder": "Làm gì, dùng công nghệ nào. Xuống dòng được giữ nguyên.",
+      "descriptionHint": "Tối đa 5000 ký tự."
+    },
+    "errors": {
+      "typeRequired": "Vui lòng chọn loại.",
+      "titleRequired": "Chức danh không được để trống.",
+      "titleTooLong": "Chức danh không được vượt quá {{max}} ký tự.",
+      "organizationRequired": "Nơi làm việc hoặc học tập không được để trống.",
+      "organizationTooLong": "Nơi làm việc hoặc học tập không được vượt quá {{max}} ký tự.",
+      "descriptionTooLong": "Mô tả không được vượt quá {{max}} ký tự.",
+      "startDateRequired": "Vui lòng nhập ngày bắt đầu.",
+      "startDateInvalid": "Ngày bắt đầu không hợp lệ.",
+      "endDateRequired": "Vui lòng nhập ngày kết thúc, hoặc chọn “Đang làm”.",
+      "endDateInvalid": "Ngày kết thúc không hợp lệ.",
+      "endDateBeforeStart": "Ngày kết thúc phải từ ngày bắt đầu trở đi."
+    }
+  },
   "features": {
     "projects": {
       "name": "Project",
@@ -99,6 +321,177 @@
       "letter": "Mật khẩu phải có ít nhất một chữ cái.",
       "bytes": "Mật khẩu quá dài: tối đa 72 byte (ký tự có dấu chiếm nhiều byte).",
       "digit": "Mật khẩu phải có ít nhất một chữ số."
+    },
+    "username": {
+      "required": "Tên đăng nhập không được để trống.",
+      "maxLength": "Tên đăng nhập không được vượt quá 255 ký tự."
+    },
+    "fullName": {
+      "required": "Họ tên không được để trống.",
+      "maxLength": "Họ tên không được vượt quá 255 ký tự."
+    },
+    "email": {
+      "required": "Email không được để trống.",
+      "maxLength": "Email không được vượt quá 255 ký tự.",
+      "format": "Email không đúng định dạng."
+    },
+    "invalidValue": "Giá trị chưa hợp lệ.",
+    "invalidForm": "Thông tin chưa hợp lệ. Vui lòng kiểm tra lại."
+  },
+  "auth": {
+    "tagline": "Nơi quản lý nội dung trang portfolio cá nhân.",
+    "username": "Tên đăng nhập",
+    "usernamePlaceholder": "Nhập tên đăng nhập",
+    "password": "Mật khẩu",
+    "passwordPlaceholder": "Nhập mật khẩu",
+    "passwordHint": "Từ 8 tới 72 ký tự, có ít nhất một chữ cái và một chữ số.",
+    "email": "Email",
+    "emailPlaceholder": "Nhập email",
+    "fullName": "Họ tên",
+    "fullNamePlaceholder": "Nhập họ tên",
+    "backToSignIn": "Về trang đăng nhập",
+    "signIn": {
+      "title": "Đăng nhập",
+      "description": "Nhập tên đăng nhập và mật khẩu để tiếp tục.",
+      "usernameRequired": "Vui lòng nhập tên đăng nhập.",
+      "passwordRequired": "Vui lòng nhập mật khẩu.",
+      "remember": "Giữ đăng nhập",
+      "forgotPassword": "Quên mật khẩu?",
+      "failed": "Chưa đăng nhập được",
+      "submitting": "Đang đăng nhập...",
+      "noAccount": "Chưa có tài khoản?"
+    },
+    "signUp": {
+      "title": "Đăng ký",
+      "description": "Nhập thông tin để tạo tài khoản.",
+      "doneTitle": "Đã tạo tài khoản",
+      "doneMessage": "Tài khoản mới chưa có quyền quản trị. Hãy nhờ quản trị viên cấp quyền, sau đó đăng nhập để sử dụng.",
+      "goToSignIn": "Sang trang đăng nhập",
+      "failed": "Chưa đăng ký được",
+      "submitting": "Đang đăng ký...",
+      "haveAccount": "Đã có tài khoản?"
+    },
+    "forgotPassword": {
+      "title": "Quên mật khẩu",
+      "description": "Nhập email của tài khoản để xin đặt lại mật khẩu.",
+      "emailRequired": "Vui lòng nhập email.",
+      "doneTitle": "Đã nhận yêu cầu",
+      "doneNote": "Hệ thống hiện chưa gửi email tự động. Nếu không nhận được link, hãy liên hệ quản trị viên.",
+      "failed": "Chưa gửi được yêu cầu",
+      "submit": "Gửi yêu cầu",
+      "submitting": "Đang gửi...",
+      "remembered": "Đã nhớ mật khẩu?"
+    },
+    "resetPassword": {
+      "title": "Đặt lại mật khẩu",
+      "description": "Nhập mật khẩu mới cho tài khoản.",
+      "newPassword": "Mật khẩu mới",
+      "newPasswordPlaceholder": "Nhập mật khẩu mới",
+      "confirm": "Nhập lại mật khẩu mới",
+      "confirmRequired": "Vui lòng nhập lại mật khẩu mới.",
+      "confirmMismatch": "Mật khẩu nhập lại không khớp.",
+      "invalidLinkTitle": "Link không hợp lệ",
+      "invalidLinkMessage": "Link đặt lại mật khẩu thiếu thông tin. Vui lòng xin link mới.",
+      "requestNewLink": "Xin link mới",
+      "doneTitle": "Đã đổi mật khẩu",
+      "doneMessage": "Đặt lại mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.",
+      "failed": "Chưa đổi được mật khẩu",
+      "submit": "Đổi mật khẩu"
+    }
+  },
+  "overview": {
+    "title": "Tổng quan",
+    "description": "Khu quản trị đang có gì và chưa có gì.",
+    "available": {
+      "title": "Nội dung quản lý được",
+      "description": "Dữ liệu thật trong hệ thống, sửa được ngay ở đây.",
+      "badge": "Đang dùng",
+      "noPermission": "Tài khoản chưa có quyền xem mục này.",
+      "openPage": "Mở trang {{name}}"
+    },
+    "count": {
+      "loading": "Đang tải số lượng...",
+      "label": "Số lượng hiện có",
+      "loadFailed": "Không tải được số lượng."
+    },
+    "missing": {
+      "title": "Chưa có",
+      "description": "Các phần này chưa được làm: chưa có trang quản lý và chưa có dữ liệu.",
+      "badge": "Chưa làm"
+    },
+    "account": {
+      "title": "Tài khoản của bạn",
+      "noRoleTitle": "Chưa được cấp quyền",
+      "noRoleMessage": "Tài khoản này chưa có role nào. Một số trang sẽ không mở được. Hãy nhờ quản trị viên gán role.",
+      "noEmail": "Chưa có email",
+      "permissions": "Quyền ({{count}})",
+      "noPermissions": "Chưa có quyền nào",
+      "note": "Quyền được ghi lúc đăng nhập. Khi role hoặc quyền thay đổi, hãy đăng xuất rồi đăng nhập lại."
+    }
+  },
+  "users": {
+    "title": "Danh sách user",
+    "noPermission": "Bạn không có quyền xem trang này.",
+    "empty": "Chưa có user nào.",
+    "emptyFiltered": "Không có user nào khớp bộ lọc.",
+    "createdAt": "Ngày tạo:",
+    "filter": {
+      "search": "Tìm kiếm",
+      "searchPlaceholder": "Username, họ tên hoặc email",
+      "status": "Trạng thái",
+      "all": "Tất cả",
+      "clear": "Xóa bộ lọc"
+    },
+    "badge": {
+      "active": "Đang hoạt động",
+      "locked": "Đã khóa",
+      "lockedUntil": "Khóa tạm tới {{time}}",
+      "you": "Bạn",
+      "system": "Hệ thống",
+      "emailNotConfirmed": "Email chưa xác nhận"
+    },
+    "action": {
+      "assignRoles": "Gán role",
+      "assignRolesTo": "Gán role cho {{username}}",
+      "lock": "Khóa",
+      "lockUser": "Khóa {{username}}",
+      "locking": "Đang khóa...",
+      "unlock": "Mở khóa",
+      "unlockUser": "Mở khóa {{username}}"
+    },
+    "paging": {
+      "label": "Phân trang",
+      "status": "Trang {{page}} / {{totalPages}}, {{total}} user",
+      "previous": "Trước",
+      "next": "Sau"
+    },
+    "confirm": {
+      "lockTitle": "Khóa tài khoản?",
+      "lockMessage": "{{username}} sẽ không đăng nhập được và mọi phiên đăng nhập bị thu hồi. Phiên đang mở vẫn dùng được các chức năng khác tối đa 15 phút.",
+      "lockFailed": "Chưa khóa được",
+      "deleteTitle": "Xóa user?",
+      "deleteMessage": "{{username}} sẽ bị xóa cùng role và mọi phiên đăng nhập. Không khôi phục được. Người này vẫn đăng ký lại được. Muốn chặn hẳn, hãy dùng Khóa."
+    },
+    "notice": {
+      "rolesSaved": "Đã lưu role",
+      "locked": "Đã khóa tài khoản",
+      "unlocked": "Đã mở khóa tài khoản",
+      "unlockFailed": "Chưa mở khóa được",
+      "deleted": "Đã xóa user",
+      "missing": "Không tìm thấy user",
+      "missingMessage": "“{{username}}” không còn tồn tại, có thể người khác đã xóa."
+    },
+    "roles": {
+      "user": "Người dùng:",
+      "loadFailed": "Không tải được dữ liệu",
+      "legend": "Role của người dùng",
+      "permissions": "Quyền: {{permissions}}",
+      "cannotAssign": "Bạn không thể cấp hoặc gỡ role này vì nó có quyền bạn không có.",
+      "protectedAdmin": "Không thể gỡ role Admin của tài khoản hệ thống.",
+      "empty": "Chưa có role nào để gán.",
+      "grantAdminTitle": "Cấp role Admin",
+      "grantAdminMessage": "Người này sẽ có toàn quyền, gồm cả quyền khóa và xóa người khác.",
+      "delayNote": "Người này có quyền mới sau tối đa 15 phút, hoặc ngay khi đăng nhập lại."
     }
   },
   "errors": {

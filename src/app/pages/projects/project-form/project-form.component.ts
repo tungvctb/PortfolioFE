@@ -1,5 +1,6 @@
-import { Component, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../../../i18n/language.service';
 import { UiText, UiTextPipe } from '../../../i18n/ui-text';
 import { InputFieldComponent } from '../../../shared/components/form/input/input-field.component';
@@ -10,11 +11,11 @@ import { AlertComponent } from '../../../shared/components/ui/alert/alert.compon
 import { ButtonComponent } from '../../../shared/components/ui/button/button.component';
 import { ModalComponent } from '../../../shared/components/ui/modal/modal.component';
 import { Project, ProjectInput, ProjectService } from '../../../shared/services/project.service';
-import { apiErrorMessage, apiFieldErrors, isNotFound } from '../../../shared/utils/api-error';
+import { apiErrorMessage, apiFieldErrors, isNotFound, joinFieldErrors } from '../../../shared/utils/api-error';
 import { isHttpUrl } from '../../../shared/utils/url';
 
 type Field = keyof ProjectInput;
-type FieldErrors = Partial<Record<Field, string>>;
+type FieldErrors = Partial<Record<Field, UiText>>;
 
 /** Giá trị các ô nhập: công nghệ và thứ tự giữ dạng chữ cho tới lúc lưu. */
 interface FormState {
@@ -55,6 +56,7 @@ const MAX_SORT_ORDER = 100000;
     LabelComponent,
     ModalComponent,
     TextAreaComponent,
+    TranslatePipe,
     UiTextPipe,
   ],
   templateUrl: './project-form.component.html',
@@ -93,6 +95,20 @@ export class ProjectFormComponent implements OnInit {
   /** null = không đang tải ảnh. */
   readonly imageProgress = signal<number | null>(null);
   readonly imageError = signal<UiText | null>(null);
+  /** Lần lưu vừa rồi: thông tin đã lưu nhưng ảnh thì chưa. */
+  private readonly imageFailure = signal<{ uploading: boolean; reason: UiText } | null>(null);
+
+  /** Câu trong khung lỗi cuối form. Lý do nằm giữa câu nên phải đổi ra chữ lại mỗi khi đổi ngôn ngữ. */
+  readonly alertMessage = computed<UiText | null>(() => {
+    const failure = this.imageFailure();
+    if (!failure) return this.formError();
+    this.language.current();
+    const params = { reason: this.language.text(failure.reason) };
+    return failure.uploading
+      ? { key: 'projects.form.imageUploadFailed', params }
+      : { key: 'projects.form.imageRemoveFailed', params };
+  });
+
   /** Project đã lưu nhưng ảnh chưa lên: đóng form thì vẫn báo trang cha. */
   private pendingSaved: Project | null = null;
 
@@ -156,6 +172,7 @@ export class ProjectFormComponent implements OnInit {
 
     this.formError.set(null);
     this.imageError.set(null);
+    this.imageFailure.set(null);
     if (this.showErrors(this.validate(input))) return;
 
     const target = this.target;
@@ -199,12 +216,10 @@ export class ProjectFormComponent implements OnInit {
         this.notFound.emit(saved);
         return;
       }
-      const fileError = apiFieldErrors(err).find((e) => e.field?.toLowerCase() === 'file');
-      const reason: UiText = fileError ? { text: fileError.error } : apiErrorMessage(err);
+      const fileError = apiFieldErrors(err).find((e) => e.field.toLowerCase() === 'file');
+      const reason = fileError?.error ?? apiErrorMessage(err);
       this.imageError.set(reason);
-      this.formError.set({
-        text: `Đã lưu thông tin project nhưng chưa ${file ? 'tải' : 'gỡ'} được ảnh: ${this.language.text(reason)} Bấm Lưu để thử lại.`,
-      });
+      this.imageFailure.set({ uploading: !!file, reason });
       this.saving.set(false);
     } finally {
       this.imageProgress.set(null);
@@ -214,45 +229,42 @@ export class ProjectFormComponent implements OnInit {
   private validate(input: ProjectInput): FieldErrors {
     const { title, description, githubUrl, demoUrl, technologies, sortOrder } = input;
     const errors: FieldErrors = {};
-    if (!title) errors.title = 'Tiêu đề không được để trống.';
-    else if (title.length > 100) errors.title = 'Tiêu đề không được vượt quá 100 ký tự.';
+    if (!title) errors.title = { key: 'projects.errors.titleRequired' };
+    else if (title.length > 100) errors.title = { key: 'projects.errors.titleTooLong' };
 
-    if (description.length > 5000) errors.description = 'Mô tả không được vượt quá 5000 ký tự.';
+    if (description.length > 5000) errors.description = { key: 'projects.errors.descriptionTooLong' };
 
-    if (githubUrl.length > 500) errors.githubUrl = 'Link GitHub không được vượt quá 500 ký tự.';
-    else if (githubUrl && !isHttpUrl(githubUrl))
-      errors.githubUrl = 'Link GitHub phải là địa chỉ đầy đủ, bắt đầu bằng http:// hoặc https://.';
+    if (githubUrl.length > 500) errors.githubUrl = { key: 'projects.errors.githubUrlTooLong' };
+    else if (githubUrl && !isHttpUrl(githubUrl)) errors.githubUrl = { key: 'projects.errors.githubUrlInvalid' };
 
-    if (demoUrl.length > 500) errors.demoUrl = 'Link demo không được vượt quá 500 ký tự.';
-    else if (demoUrl && !isHttpUrl(demoUrl))
-      errors.demoUrl = 'Link demo phải là địa chỉ đầy đủ, bắt đầu bằng http:// hoặc https://.';
+    if (demoUrl.length > 500) errors.demoUrl = { key: 'projects.errors.demoUrlTooLong' };
+    else if (demoUrl && !isHttpUrl(demoUrl)) errors.demoUrl = { key: 'projects.errors.demoUrlInvalid' };
 
     if (technologies.length > MAX_TECHNOLOGIES)
-      errors.technologies = `Tối đa ${MAX_TECHNOLOGIES} công nghệ.`;
+      errors.technologies = { key: 'projects.errors.tooManyTechnologies', params: { max: MAX_TECHNOLOGIES } };
     else if (technologies.some((t) => t.length > 50))
-      errors.technologies = 'Mỗi công nghệ không được vượt quá 50 ký tự.';
+      errors.technologies = { key: 'projects.errors.technologyTooLong' };
     else if (new Set(technologies.map((t) => t.toLowerCase())).size !== technologies.length)
-      errors.technologies = 'Công nghệ không được trùng nhau.';
+      errors.technologies = { key: 'projects.errors.technologyDuplicate' };
 
     if (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > MAX_SORT_ORDER)
-      errors.sortOrder = `Thứ tự phải là số nguyên từ 0 đến ${MAX_SORT_ORDER}.`;
+      errors.sortOrder = { key: 'projects.errors.sortOrderInvalid', params: { max: MAX_SORT_ORDER } };
     return errors;
   }
 
   private showServerError(err: unknown) {
     const errors: FieldErrors = {};
-    const others: string[] = [];
+    const others: UiText[] = [];
     for (const { field, error } of apiFieldErrors(err)) {
       // Lỗi từng phần tử có thể có field dạng "technologies[0]"
-      const key = field?.toLowerCase().replace(/\[\d+\]$/, '');
+      const key = field.toLowerCase().replace(/\[\d+\]$/, '');
       const name = FIELDS.find((f) => f.toLowerCase() === key);
       if (name) errors[name] ??= error;
       else others.push(error);
     }
 
     const hasFieldError = this.showErrors(errors);
-    if (others.length) this.formError.set({ text: others.join(' ') });
-    else if (!hasFieldError) this.formError.set(apiErrorMessage(err));
+    this.formError.set(joinFieldErrors(others) ?? (hasFieldError ? null : apiErrorMessage(err)));
   }
 
   /** Hiện lỗi dưới từng ô và đưa con trỏ tới ô sai đầu tiên. */

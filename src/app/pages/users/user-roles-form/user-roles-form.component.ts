@@ -1,4 +1,6 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { UiText, UiTextPipe } from '../../../i18n/ui-text';
 import { AlertComponent } from '../../../shared/components/ui/alert/alert.component';
 import { ButtonComponent } from '../../../shared/components/ui/button/button.component';
@@ -8,13 +10,17 @@ import { apiErrorMessage, isNotFound } from '../../../shared/utils/api-error';
 
 const ADMIN_CODE = 'admin';
 
-function isConflict(err: unknown): boolean {
-  return typeof err === 'object' && err !== null && (err as { status?: number }).status === 409;
+/** Role vừa bị người khác đổi. API cũ chưa trả code nên phải nhận ra qua câu báo lỗi. */
+function isRolesChanged(err: unknown): boolean {
+  if (!(err instanceof HttpErrorResponse)) return false;
+  const { code, detail } = err.error ?? {};
+  if (code === 'users.roles_changed') return true; // i18n-ignore: mã lỗi của API, không phải khóa dịch
+  return typeof detail === 'string' && detail.includes('vừa được người khác đổi'); // i18n-ignore: câu của API cũ
 }
 
 @Component({
   selector: 'app-user-roles-form',
-  imports: [AlertComponent, ButtonComponent, ModalComponent, UiTextPipe],
+  imports: [AlertComponent, ButtonComponent, ModalComponent, TranslatePipe, UiTextPipe],
   templateUrl: './user-roles-form.component.html',
 })
 export class UserRolesFormComponent implements OnInit {
@@ -98,13 +104,10 @@ export class UserRolesFormComponent implements OnInit {
     } catch (err) {
       if (isNotFound(err)) {
         this.notFound.emit(this.user());
-      } else if (isConflict(err)) {
-        const message = apiErrorMessage(err);
-        this.error.set(message);
-        // Chỉ khi role vừa bị người khác đổi mới tải lại bản mới. 409 khác (tự thao tác, tài khoản bảo vệ, hết Admin) giữ nguyên lựa chọn
-        if ('text' in message && message.text.includes('vừa được người khác đổi')) await this.load(true);
       } else {
         this.error.set(apiErrorMessage(err));
+        // Chỉ khi role vừa bị người khác đổi mới tải lại bản mới. Lỗi khác (tự thao tác, tài khoản bảo vệ, hết Admin) giữ nguyên lựa chọn
+        if (isRolesChanged(err)) await this.load(true);
       }
     } finally {
       this.saving.set(false);

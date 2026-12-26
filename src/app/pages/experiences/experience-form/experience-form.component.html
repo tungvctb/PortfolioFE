@@ -5,14 +5,14 @@
 >
   <form #formEl (submit)="$event.preventDefault(); submit()" novalidate role="dialog" aria-modal="true" aria-labelledby="experience-form-title">
     <h3 id="experience-form-title" class="pr-12 mb-6 text-lg font-medium text-gray-800 dark:text-white/90">
-      {{ target ? 'Sửa kinh nghiệm' : 'Thêm kinh nghiệm' }}
+      {{ (target ? 'experiences.form.editTitle' : 'experiences.add') | translate }}
     </h3>
 
     <!-- id phải bind bằng [id], viết id="..." thì thẻ bọc ngoài cũng nhận id đó và label trỏ sai -->
     <!-- wrap-anywhere được kế thừa xuống dòng gợi ý của app-input-field: từ dài (tên nhóm 100 ký tự) không tràn ngang -->
     <div class="min-w-0 space-y-5 wrap-anywhere">
       <div>
-        <app-label for="experience-type">Loại <span class="text-error-500">*</span></app-label>
+        <app-label for="experience-type">{{ 'experiences.form.type' | translate }} <span class="text-error-500">*</span></app-label>
         <!-- Thẻ select thuần: gắn [selected] cho từng lựa chọn để form sửa hiện đúng mục đang lưu -->
         <select
           id="experience-type"
@@ -32,43 +32,43 @@
           }
         </select>
         @if (errors().type) {
-        <p id="experience-type-hint" class="mt-1.5 text-xs text-error-500">{{ errors().type }}</p>
+        <p id="experience-type-hint" class="mt-1.5 text-xs text-error-500">{{ errors().type | uiText }}</p>
         }
       </div>
 
       <div>
-        <app-label for="experience-title">Chức danh hoặc ngành học <span class="text-error-500">*</span></app-label>
+        <app-label for="experience-title">{{ 'experiences.form.title' | translate }} <span class="text-error-500">*</span></app-label>
         <app-input-field
           [id]="'experience-title'"
           name="title"
-          placeholder="Ví dụ: Lập trình viên .NET"
+          [placeholder]="'experiences.form.titlePlaceholder' | translate"
           [required]="true"
           [value]="form().title"
           (valueChange)="setField('title', '' + $event)"
           [error]="!!errors().title"
-          [hint]="errors().title"
+          [hint]="errors().title | uiText"
           [disabled]="saving()"
         />
       </div>
 
       <div>
-        <app-label for="experience-organization">Công ty hoặc trường <span class="text-error-500">*</span></app-label>
+        <app-label for="experience-organization">{{ 'experiences.form.organization' | translate }} <span class="text-error-500">*</span></app-label>
         <app-input-field
           [id]="'experience-organization'"
           name="organization"
-          placeholder="Ví dụ: Công ty A"
+          [placeholder]="'experiences.form.organizationPlaceholder' | translate"
           [required]="true"
           [value]="form().organization"
           (valueChange)="setField('organization', '' + $event)"
           [error]="!!errors().organization"
-          [hint]="errors().organization"
+          [hint]="errors().organization | uiText"
           [disabled]="saving()"
         />
       </div>
 
       <div class="grid gap-5 sm:grid-cols-2">
         <div class="min-w-0">
-          <app-label for="experience-startDate">Ngày bắt đầu <span class="text-error-500">*</span></app-label>
+          <app-label for="experience-startDate">{{ 'experiences.form.startDate' | translate }} <span class="text-error-500">*</span></app-label>
           <app-input-field
             [id]="'experience-startDate'"
             name="startDate"
@@ -80,13 +80,13 @@
             [value]="form().startDate"
             (valueChange)="setField('startDate', '' + $event)"
             [error]="!!errors().startDate"
-            [hint]="errors().startDate ?? 'Không nhớ ngày thì chọn ngày 1 của tháng.'"
+            [hint]="(errors().startDate ?? { key: 'experiences.form.startDateHint' }) | uiText"
             [disabled]="saving()"
           />
         </div>
 
         <div class="min-w-0">
-          <app-label for="experience-endDate">Ngày kết thúc @if (!form().current) {<span class="text-error-500">*</span>}</app-label>
+          <app-label for="experience-endDate">{{ 'experiences.form.endDate' | translate }} @if (!form().current) {<span class="text-error-500">*</span>}</app-label>
           <app-input-field
             [id]="'experience-endDate'"
             name="endDate"
@@ -98,7 +98,7 @@
             [value]="form().endDate"
             (valueChange)="setField('endDate', '' + $event)"
             [error]="!!errors().endDate"
-            [hint]="errors().endDate ?? (form().current ? 'Đang làm nên không cần ngày kết thúc.' : '')"
+            [hint]="(errors().endDate ?? (form().current ? { key: 'experiences.form.endDateNotNeeded' } : null)) | uiText"
             [disabled]="saving() || form().current"
           />
         </div>
@@ -108,24 +108,24 @@
         <!-- Không khóa ô đánh dấu lúc đang lưu: app-checkbox khi khóa vẽ dấu tích mờ cả khi chưa chọn -->
         <app-checkbox
           [id]="'experience-current'"
-          label="Đang làm (hoặc đang học)"
+          [label]="'experiences.form.current' | translate"
           [checked]="form().current"
           (checkedChange)="setCurrent($event)"
         />
-        <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">Bật thì ô ngày kết thúc bị khóa và hiện là “nay”.</p>
+        <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">{{ 'experiences.form.currentHint' | translate }}</p>
       </div>
 
       <div>
-        <app-label for="experience-description">Mô tả</app-label>
+        <app-label for="experience-description">{{ 'experiences.form.description' | translate }}</app-label>
         <app-text-area
           [id]="'experience-description'"
           name="description"
-          placeholder="Làm gì, dùng công nghệ nào. Xuống dòng được giữ nguyên."
+          [placeholder]="'experiences.form.descriptionPlaceholder' | translate"
           [rows]="5"
           [value]="form().description"
           (valueChange)="setField('description', $event)"
           [error]="!!errors().description"
-          [hint]="errors().description ?? 'Tối đa 5000 ký tự.'"
+          [hint]="(errors().description ?? { key: 'experiences.form.descriptionHint' }) | uiText"
           [className]="errors().description ? 'border-error-500!' : ''"
           [disabled]="saving()"
         />
@@ -134,26 +134,26 @@
       <div>
         <app-checkbox
           [id]="'experience-isPublished'"
-          label="Hiện trên trang công khai"
+          [label]="'common.showOnSite' | translate"
           [checked]="form().isPublished"
           (checkedChange)="setField('isPublished', $event)"
         />
         <p class="mt-1.5 text-xs" [class]="errors().isPublished ? 'text-error-500' : 'text-gray-500 dark:text-gray-400'">
-          {{ errors().isPublished ?? 'Tắt thì khách không thấy, chỉ người quản trị thấy trong trang này.' }}
+          {{ (errors().isPublished ?? { key: 'common.showOnSiteHint' }) | uiText }}
         </p>
       </div>
     </div>
 
     @if (formError()) {
     <div role="alert" class="mt-5 wrap-anywhere">
-      <app-alert variant="error" title="Chưa lưu được" [message]="formError() | uiText" />
+      <app-alert variant="error" [title]="'common.saveFailed' | translate" [message]="formError() | uiText" />
     </div>
     }
 
     <div class="flex items-center justify-end gap-3 mt-6">
-      <app-button size="sm" variant="outline" [disabled]="saving()" (btnClick)="close()">Hủy</app-button>
+      <app-button size="sm" variant="outline" [disabled]="saving()" (btnClick)="close()">{{ 'common.action.cancel' | translate }}</app-button>
       <app-button type="submit" size="sm" [disabled]="saving()">
-        {{ saving() ? 'Đang lưu...' : 'Lưu' }}
+        {{ (saving() ? 'common.action.saving' : 'common.action.save') | translate }}
       </app-button>
     </div>
   </form>

@@ -1,15 +1,16 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { DatePipe } from '@angular/common';
 import { Title } from '@angular/platform-browser';
+import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../../../i18n/language.service';
+import { LocalDatePipe } from '../../../shared/pipe/local-date.pipe';
 import { Project, ProjectService } from '../../../shared/services/project.service';
 import { safeUrl } from '../safe-url';
 
 @Component({
   selector: 'app-project-detail',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, TranslatePipe, LocalDatePipe],
   templateUrl: './project-detail.component.html',
 })
 export class ProjectDetailComponent implements OnInit {
@@ -26,6 +27,14 @@ export class ProjectDetailComponent implements OnInit {
   readonly demo = computed(() => safeUrl(this.project()?.demoUrl));
 
   private currentId = '';
+
+  constructor() {
+    // Tiêu đề tab này do trang tự đặt, nên đổi ngôn ngữ thì trang phải đặt lại
+    effect(() => {
+      this.language.current();
+      if (this.notFound()) this.titleService.setTitle(this.language.text({ key: 'titles.projectNotFound' }));
+    });
+  }
 
   ngOnInit() {
     // Sang project khác trong cùng component thì tải lại
@@ -49,7 +58,6 @@ export class ProjectDetailComponent implements OnInit {
       if (id !== this.currentId) return;
       if (err instanceof HttpErrorResponse && (err.status === 404 || err.status === 400)) {
         this.notFound.set(true);
-        this.titleService.setTitle(this.language.text({ key: 'titles.projectNotFound' }));
       } else {
         this.error.set(true);
       }

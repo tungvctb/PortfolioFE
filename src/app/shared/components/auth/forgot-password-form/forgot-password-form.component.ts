@@ -1,6 +1,7 @@
 import { Component, ElementRef, Injector, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { UiText, UiTextPipe } from '../../../../i18n/ui-text';
 import { AuthService } from '../../../services/auth.service';
 import { apiErrorMessage, apiFieldErrors } from '../../../utils/api-error';
@@ -12,7 +13,16 @@ import { ButtonComponent } from '../../ui/button/button.component';
 
 @Component({
   selector: 'app-forgot-password-form',
-  imports: [FormsModule, RouterModule, AlertComponent, ButtonComponent, InputFieldComponent, LabelComponent, UiTextPipe],
+  imports: [
+    FormsModule,
+    RouterModule,
+    AlertComponent,
+    ButtonComponent,
+    InputFieldComponent,
+    LabelComponent,
+    TranslatePipe,
+    UiTextPipe,
+  ],
   templateUrl: './forgot-password-form.component.html',
 })
 export class ForgotPasswordFormComponent {
@@ -21,15 +31,15 @@ export class ForgotPasswordFormComponent {
   private readonly formEl = viewChild<ElementRef<HTMLFormElement>>('formEl');
 
   readonly email = signal('');
-  readonly emailError = signal('');
+  readonly emailError = signal<UiText | null>(null);
   readonly formError = signal<UiText | null>(null);
   readonly loading = signal(false);
   /** Câu của API sau khi gửi xong */
-  readonly done = signal('');
+  readonly done = signal<UiText | null>(null);
 
   setEmail(value: string | number) {
     this.email.set(String(value));
-    this.emailError.set('');
+    this.emailError.set(null);
   }
 
   async submit() {
@@ -39,10 +49,10 @@ export class ForgotPasswordFormComponent {
     this.formError.set(null);
     // Như EmailAddress của backend (đúng một @, không ở đầu hay cuối), thêm: không có khoảng trắng ở giữa
     this.emailError.set(
-      !email ? 'Vui lòng nhập email.'
-      : email.length > 255 ? 'Email không được vượt quá 255 ký tự.'
-      : !/^[^\s@]+@[^\s@]+$/.test(email) ? 'Email không đúng định dạng.'
-      : ''
+      !email ? { key: 'auth.forgotPassword.emailRequired' }
+      : email.length > 255 ? { key: 'validation.email.maxLength' }
+      : !/^[^\s@]+@[^\s@]+$/.test(email) ? { key: 'validation.email.format' }
+      : null
     );
     if (this.emailError()) {
       focusAfterRender(this.injector, () => document.getElementById('forgot-email'));
@@ -51,11 +61,11 @@ export class ForgotPasswordFormComponent {
 
     this.loading.set(true);
     try {
-      this.done.set(await this.auth.forgotPassword(email));
+      this.done.set({ text: await this.auth.forgotPassword(email) });
       // Form bị gỡ cùng nút đang giữ focus: chuyển focus sang khối thông báo khi đã render
       focusAfterRender(this.injector, () => document.getElementById('forgot-done'));
     } catch (err) {
-      const fieldError = apiFieldErrors(err).find((e) => e.field === 'Email');
+      const fieldError = apiFieldErrors(err).find((e) => e.field.toLowerCase() === 'email');
       if (fieldError) {
         this.emailError.set(fieldError.error);
         focusAfterRender(this.injector, () => document.getElementById('forgot-email'));

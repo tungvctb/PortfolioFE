@@ -1,7 +1,7 @@
 <!-- Không có kinh nghiệm nào thì không hiện gì, kể cả tiêu đề -->
 @if (loading()) {
   <div role="status" class="mt-12">
-    <span class="sr-only">Đang tải kinh nghiệm...</span>
+    <span class="sr-only">{{ 'home.experience.loading' | translate }}</span>
     <div aria-hidden="true" class="animate-pulse motion-reduce:animate-none">
       <div class="mb-4 h-6 w-36 rounded bg-gray-200 dark:bg-gray-800"></div>
       <div class="space-y-3">
@@ -12,15 +12,15 @@
   </div>
 } @else if (error()) {
   <section id="kinh-nghiem" aria-labelledby="kinh-nghiem-title" class="mt-12 scroll-mt-6">
-    <h2 id="kinh-nghiem-title" class="mb-4 text-xl font-semibold">Kinh nghiệm</h2>
+    <h2 id="kinh-nghiem-title" class="mb-4 text-xl font-semibold">{{ 'home.experience.title' | translate }}</h2>
     <div role="alert" class="rounded-xl border border-error-200 bg-error-50 p-4 text-sm text-error-700 dark:border-error-500/30 dark:bg-error-500/15 dark:text-error-400">
-      <p>Không tải được danh sách kinh nghiệm.</p>
-      <button type="button" (click)="load()" class="mt-2 rounded-lg border border-current px-3 py-1.5 font-medium focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none">Thử lại</button>
+      <p>{{ 'home.experience.loadError' | translate }}</p>
+      <button type="button" (click)="load()" class="mt-2 rounded-lg border border-current px-3 py-1.5 font-medium focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none">{{ 'common.action.retry' | translate }}</button>
     </div>
   </section>
 } @else if (groups().length) {
   <section id="kinh-nghiem" aria-labelledby="kinh-nghiem-title" class="mt-12 scroll-mt-6">
-    <h2 id="kinh-nghiem-title" class="mb-4 text-xl font-semibold">Kinh nghiệm</h2>
+    <h2 id="kinh-nghiem-title" class="mb-4 text-xl font-semibold">{{ 'home.experience.title' | translate }}</h2>
     <div class="space-y-8">
       @for (g of groups(); track g.type) {
         <div class="min-w-0">
@@ -31,7 +31,7 @@
                 <span aria-hidden="true" class="absolute top-1.5 -left-[5px] h-2.5 w-2.5 rounded-full bg-brand-500 ring-4 ring-white dark:bg-brand-400 dark:ring-gray-900"></span>
                 <div class="flex flex-col gap-x-4 gap-y-1 sm:flex-row sm:items-baseline sm:justify-between">
                   <h4 class="min-w-0 font-semibold wrap-anywhere text-gray-800 dark:text-white/90">{{ e.title }}</h4>
-                  <p class="shrink-0 text-sm text-gray-600 dark:text-gray-400"><span class="sr-only">Thời gian: </span>{{ period(e) | uiText }}</p>
+                  <p class="shrink-0 text-sm text-gray-600 dark:text-gray-400"><span class="sr-only">{{ 'home.experience.period' | translate }} </span>{{ period(e) | uiText }}</p>
                 </div>
                 <p class="mt-0.5 text-sm font-medium wrap-anywhere text-brand-600 dark:text-brand-400">{{ e.organization }}</p>
                 @if (e.description) {

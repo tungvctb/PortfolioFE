@@ -8,11 +8,11 @@ import { AlertComponent } from '../../../shared/components/ui/alert/alert.compon
 import { ButtonComponent } from '../../../shared/components/ui/button/button.component';
 import { ModalComponent } from '../../../shared/components/ui/modal/modal.component';
 import { SKILL_LEVELS, Skill, SkillInput, SkillService } from '../../../shared/services/skill.service';
-import { apiErrorMessage, apiFieldErrors, isNotFound } from '../../../shared/utils/api-error';
+import { apiErrorMessage, apiFieldErrors, isNotFound, joinFieldErrors } from '../../../shared/utils/api-error';
 import { focusAfterRender, restoreSubmitFocus } from '../../../shared/utils/focus';
 
 type Field = keyof SkillInput;
-type FieldErrors = Partial<Record<Field, string>>;
+type FieldErrors = Partial<Record<Field, UiText>>;
 
 // Thứ tự = thứ tự Tab, và là ô được đưa con trỏ tới khi có lỗi
 const FIELDS: Field[] = ['name', 'category', 'level', 'sortOrder', 'isPublished'];
@@ -131,32 +131,32 @@ export class SkillFormComponent implements OnInit {
 
   private validate(input: SkillInput): FieldErrors {
     const errors: FieldErrors = {};
-    if (!input.name) errors.name = 'Tên kỹ năng không được để trống.';
-    else if (input.name.length > MAX_NAME) errors.name = `Tên kỹ năng không được vượt quá ${MAX_NAME} ký tự.`;
+    if (!input.name) errors.name = { key: 'skills.errors.nameRequired' };
+    else if (input.name.length > MAX_NAME) errors.name = { key: 'skills.errors.nameTooLong', params: { max: MAX_NAME } };
 
-    if (input.category.length > MAX_CATEGORY) errors.category = `Nhóm không được vượt quá ${MAX_CATEGORY} ký tự.`;
+    if (input.category.length > MAX_CATEGORY)
+      errors.category = { key: 'skills.errors.categoryTooLong', params: { max: MAX_CATEGORY } };
 
-    if (!this.levels.some((l) => l.value === input.level)) errors.level = 'Vui lòng chọn mức độ.';
+    if (!this.levels.some((l) => l.value === input.level)) errors.level = { key: 'skills.errors.levelRequired' };
 
     if (!Number.isInteger(input.sortOrder) || input.sortOrder < 0 || input.sortOrder > MAX_SORT_ORDER)
-      errors.sortOrder = `Thứ tự phải là số nguyên từ 0 tới ${MAX_SORT_ORDER}.`;
+      errors.sortOrder = { key: 'skills.errors.sortOrderInvalid', params: { max: MAX_SORT_ORDER } };
     return errors;
   }
 
   private showServerError(err: unknown) {
     const errors: FieldErrors = {};
-    const others: string[] = [];
+    const others: UiText[] = [];
     for (const { field, error } of apiFieldErrors(err)) {
       // Server trả field viết hoa chữ đầu (Name), so không phân biệt hoa thường
-      const key = field?.toLowerCase();
+      const key = field.toLowerCase();
       const name = FIELDS.find((f) => f.toLowerCase() === key);
       if (name) errors[name] ??= error;
       else others.push(error);
     }
 
     const hasFieldError = this.showErrors(errors);
-    if (others.length) this.formError.set({ text: others.join(' ') });
-    else if (!hasFieldError) this.formError.set(apiErrorMessage(err));
+    this.formError.set(joinFieldErrors(others) ?? (hasFieldError ? null : apiErrorMessage(err)));
     if (!hasFieldError) restoreSubmitFocus(this.injector, () => this.formEl?.nativeElement);
   }
 

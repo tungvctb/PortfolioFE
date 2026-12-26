@@ -10,7 +10,7 @@
     <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
       <a
         routerLink="/"
-        class="rounded text-lg font-semibold break-all focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none"
+        class="rounded text-lg font-semibold wrap-anywhere focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none"
         >{{ siteName }}</a
       >
 
@@ -43,10 +43,12 @@
             >{{ 'layout.public.signIn' | translate }}</a
           >
         }
+        <app-language-toggle class="ml-1" />
         <app-theme-toggle-button />
       </nav>
 
-      <div class="flex items-center gap-2 sm:hidden">
+      <div class="flex shrink-0 items-center gap-2 sm:hidden">
+        <app-language-toggle />
         <app-theme-toggle-button />
         <button
           type="button"

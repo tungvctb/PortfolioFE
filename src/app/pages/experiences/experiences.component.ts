@@ -1,5 +1,5 @@
 import { Component, Injector, afterNextRender, computed, effect, inject, signal, untracked } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateSlotDirective, TranslateSlotsComponent } from '@ngx-translate/core';
 import { UiText, UiTextPipe } from '../../i18n/ui-text';
 import { PageBreadcrumbComponent } from '../../shared/components/common/page-breadcrumb/page-breadcrumb.component';
 import { AlertComponent } from '../../shared/components/ui/alert/alert.component';
@@ -18,8 +18,8 @@ import { ExperienceFormComponent } from './experience-form/experience-form.compo
 
 interface Notice {
   variant: 'success' | 'warning';
-  title: string;
-  message: string;
+  title: UiText;
+  message: UiText;
 }
 
 @Component({
@@ -31,6 +31,8 @@ interface Notice {
     PageBreadcrumbComponent,
     ExperienceFormComponent,
     TranslatePipe,
+    TranslateSlotDirective,
+    TranslateSlotsComponent,
     UiTextPipe,
   ],
   templateUrl: './experiences.component.html',
@@ -109,8 +111,8 @@ export class ExperiencesComponent {
     this.formOpen.set(false);
     this.notice.set({
       variant: 'success',
-      title: isNew ? 'Đã thêm kinh nghiệm' : 'Đã lưu thay đổi',
-      message: `${saved.title} – ${saved.organization}`,
+      title: { key: isNew ? 'experiences.notice.added' : 'common.changesSaved' },
+      message: { text: `${saved.title} – ${saved.organization}` },
     });
     // Vị trí phụ thuộc ngày do server sắp, nên tải lại thay vì tự chèn
     this.load();
@@ -151,8 +153,8 @@ export class ExperiencesComponent {
       this.focusListTitle();
       this.notice.set({
         variant: 'success',
-        title: 'Đã xóa kinh nghiệm',
-        message: `${target.title} – ${target.organization}`,
+        title: { key: 'experiences.notice.deleted' },
+        message: { text: `${target.title} – ${target.organization}` },
       });
       this.load();
     } catch (err) {
@@ -177,8 +179,11 @@ export class ExperiencesComponent {
   private reloadMissing(experience: Experience) {
     this.notice.set({
       variant: 'warning',
-      title: 'Không tìm thấy kinh nghiệm',
-      message: `“${experience.title} – ${experience.organization}” đã bị xóa, có thể bởi người khác. Danh sách đã được tải lại.`,
+      title: { key: 'experiences.notice.notFound' },
+      message: {
+        key: 'experiences.notice.missing',
+        params: { name: `${experience.title} – ${experience.organization}` },
+      },
     });
     this.load();
   }

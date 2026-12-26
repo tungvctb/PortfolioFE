@@ -6,6 +6,7 @@ import { PageBreadcrumbComponent } from '../../shared/components/common/page-bre
 import { AlertComponent } from '../../shared/components/ui/alert/alert.component';
 import { ButtonComponent } from '../../shared/components/ui/button/button.component';
 import { ModalComponent } from '../../shared/components/ui/modal/modal.component';
+import { LocalDatePipe } from '../../shared/pipe/local-date.pipe';
 import { AuthService } from '../../shared/services/auth.service';
 import { RoleOption, UserDetail, UserListItem, UserService } from '../../shared/services/user.service';
 import { apiErrorMessage, isNotFound } from '../../shared/utils/api-error';
@@ -13,7 +14,7 @@ import { UserRolesFormComponent } from './user-roles-form/user-roles-form.compon
 
 interface Notice {
   variant: 'success' | 'warning';
-  title: string;
+  title: UiText;
   message: UiText;
 }
 
@@ -26,6 +27,7 @@ const SEARCH_DELAY_MS = 300;
     DatePipe,
     AlertComponent,
     ButtonComponent,
+    LocalDatePipe,
     ModalComponent,
     PageBreadcrumbComponent,
     UserRolesFormComponent,
@@ -62,6 +64,9 @@ export class UsersComponent implements OnInit {
 
   /** Hộp thoại gán role. */
   readonly rolesTarget = signal<UserListItem | null>(null);
+
+  /** Chỗ của tên user trong câu đã dịch: template tách câu ở đây để in đậm tên. */
+  readonly nameSlot = '\u0000';
 
   /** Hộp thoại xác nhận khóa hoặc xóa. */
   readonly confirm = signal<{ kind: 'lock' | 'delete'; user: UserListItem } | null>(null);
@@ -192,7 +197,7 @@ export class UsersComponent implements OnInit {
   onRolesSaved(detail: UserDetail) {
     this.rolesTarget.set(null);
     this.replace(detail);
-    this.notice.set({ variant: 'success', title: 'Đã lưu role', message: { text: detail.username } });
+    this.notice.set({ variant: 'success', title: { key: 'users.notice.rolesSaved' }, message: { text: detail.username } });
   }
 
   onUserMissing(user: UserListItem) {
@@ -200,8 +205,8 @@ export class UsersComponent implements OnInit {
     this.confirm.set(null);
     this.notice.set({
       variant: 'warning',
-      title: 'Không tìm thấy user',
-      message: { text: `“${user.username}” không còn tồn tại, có thể người khác đã xóa.` },
+      title: { key: 'users.notice.missing' },
+      message: { key: 'users.notice.missingMessage', params: { username: user.username } },
     });
     this.load();
   }
@@ -244,11 +249,11 @@ export class UsersComponent implements OnInit {
         const detail = await this.userService.lock(current.user.id);
         this.confirm.set(null);
         this.replace(detail);
-        this.notice.set({ variant: 'success', title: 'Đã khóa tài khoản', message: { text: current.user.username } });
+        this.notice.set({ variant: 'success', title: { key: 'users.notice.locked' }, message: { text: current.user.username } });
       } else {
         await this.userService.delete(current.user.id);
         this.confirm.set(null);
-        this.notice.set({ variant: 'success', title: 'Đã xóa user', message: { text: current.user.username } });
+        this.notice.set({ variant: 'success', title: { key: 'users.notice.deleted' }, message: { text: current.user.username } });
         await this.load();
       }
     } catch (err) {
@@ -270,12 +275,12 @@ export class UsersComponent implements OnInit {
     try {
       const detail = await this.userService.unlock(user.id);
       this.replace(detail);
-      this.notice.set({ variant: 'success', title: 'Đã mở khóa tài khoản', message: { text: user.username } });
+      this.notice.set({ variant: 'success', title: { key: 'users.notice.unlocked' }, message: { text: user.username } });
     } catch (err) {
       if (isNotFound(err)) {
         this.onUserMissing(user);
       } else {
-        this.notice.set({ variant: 'warning', title: 'Chưa mở khóa được', message: apiErrorMessage(err) });
+        this.notice.set({ variant: 'warning', title: { key: 'users.notice.unlockFailed' }, message: apiErrorMessage(err) });
       }
     } finally {
       this.unlocking.set(null);
