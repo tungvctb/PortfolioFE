@@ -9,6 +9,7 @@ import { ProjectsComponent } from './pages/projects/projects.component';
 
 // Các trang mẫu của template (dashboard bán hàng, calendar, profile, form, bảng, biểu đồ,
 // UI elements, invoice, blank) không còn route. File component vẫn nằm trong src/app/pages để tham khảo.
+// `title` là khóa trong src/app/i18n, TranslatedTitleStrategy đổi ra chữ.
 export const routes: Routes = [
   // Trang công khai: không qua authGuard
   {
@@ -19,18 +20,18 @@ export const routes: Routes = [
         path:'',
         pathMatch:'full',
         loadComponent:() => import('./pages/public/home/home.component').then((m) => m.HomeComponent),
-        title:'Giới thiệu | Portfolio'
+        title:'titles.home'
       },
       {
         path:'projects',
         pathMatch:'full',
         loadComponent:() => import('./pages/public/project-list/project-list.component').then((m) => m.ProjectListComponent),
-        title:'Project | Portfolio'
+        title:'titles.publicProjects'
       },
       {
         path:'projects/:id',
         loadComponent:() => import('./pages/public/project-detail/project-detail.component').then((m) => m.ProjectDetailComponent),
-        title:'Chi tiết project | Portfolio'
+        title:'titles.projectDetail'
       },
     ]
   },
@@ -44,27 +45,27 @@ export const routes: Routes = [
         path:'',
         pathMatch:'full',
         component:OverviewComponent,
-        title:'Tổng quan | Portfolio'
+        title:'titles.overview'
       },
       {
         path:'projects',
         component:ProjectsComponent,
-        title:'Project | Portfolio'
+        title:'titles.projects'
       },
       {
         path:'users',
         loadComponent:() => import('./pages/users/users.component').then((m) => m.UsersComponent),
-        title:'Quản lý user | Portfolio'
+        title:'titles.users'
       },
       {
         path:'skills',
         loadComponent:() => import('./pages/skills/skills.component').then((m) => m.SkillsComponent),
-        title:'Kỹ năng | Portfolio'
+        title:'titles.skills'
       },
       {
         path:'experiences',
         loadComponent:() => import('./pages/experiences/experiences.component').then((m) => m.ExperiencesComponent),
-        title:'Kinh nghiệm | Portfolio'
+        title:'titles.experiences'
       },
     ]
   },
@@ -72,27 +73,27 @@ export const routes: Routes = [
   {
     path:'signin',
     component:SignInComponent,
-    title:'Đăng nhập | Portfolio'
+    title:'titles.signIn'
   },
   {
     path:'signup',
     component:SignUpComponent,
-    title:'Đăng ký | Portfolio'
+    title:'titles.signUp'
   },
   {
     path:'forgot-password',
     loadComponent:() => import('./pages/auth-pages/forgot-password/forgot-password.component').then((m) => m.ForgotPasswordComponent),
-    title:'Quên mật khẩu | Portfolio'
+    title:'titles.forgotPassword'
   },
   {
     path:'reset-password',
     loadComponent:() => import('./pages/auth-pages/reset-password/reset-password.component').then((m) => m.ResetPasswordComponent),
-    title:'Đặt lại mật khẩu | Portfolio'
+    title:'titles.resetPassword'
   },
   // error pages
   {
     path:'**',
     component:NotFoundComponent,
-    title:'Không tìm thấy trang | Portfolio'
+    title:'titles.notFound'
   },
 ];

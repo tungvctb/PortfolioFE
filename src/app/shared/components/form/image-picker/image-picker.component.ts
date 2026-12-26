@@ -1,4 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { UiText, UiTextPipe } from '../../../../i18n/ui-text';
 
 export interface ImageSelection {
   /** File vừa chọn, chưa gửi lên server. */
@@ -16,6 +18,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
  */
 @Component({
   selector: 'app-image-picker',
+  imports: [TranslatePipe, UiTextPipe],
   templateUrl: './image-picker.component.html',
 })
 export class ImagePickerComponent implements OnChanges, OnDestroy {
@@ -33,7 +36,7 @@ export class ImagePickerComponent implements OnChanges, OnDestroy {
   readonly file = signal<File | null>(null);
   readonly previewUrl = signal<string | null>(null);
   readonly removed = signal(false);
-  readonly localError = signal('');
+  readonly localError = signal<UiText | null>(null);
   /** Ảnh hiện có bị lỗi tải (đã xóa, mạng): hiện khung trống. */
   readonly broken = signal(false);
 
@@ -53,19 +56,19 @@ export class ImagePickerComponent implements OnChanges, OnDestroy {
     if (!file) return;
 
     if (!ACCEPTED.includes(file.type)) {
-      this.localError.set('Chỉ nhận ảnh JPEG, PNG hoặc WebP.');
+      this.localError.set({ key: 'images.wrongType' });
       return;
     }
     if (file.size === 0) {
-      this.localError.set('File ảnh rỗng.');
+      this.localError.set({ key: 'images.emptyFile' });
       return;
     }
     if (file.size > MAX_BYTES) {
-      this.localError.set('Ảnh không được vượt quá 5 MB.');
+      this.localError.set({ key: 'errors.imageTooLarge' });
       return;
     }
 
-    this.localError.set('');
+    this.localError.set(null);
     this.revoke();
     this.previewUrl.set(URL.createObjectURL(file));
     this.file.set(file);
@@ -76,13 +79,13 @@ export class ImagePickerComponent implements OnChanges, OnDestroy {
   clearFile() {
     this.revoke();
     this.file.set(null);
-    this.localError.set('');
+    this.localError.set(null);
     this.emit();
   }
 
   markRemove(remove: boolean) {
     this.removed.set(remove);
-    this.localError.set('');
+    this.localError.set(null);
     this.emit();
   }
 

@@ -10,11 +10,13 @@ import {
   ViewChild,
   afterNextRender
 } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-modal',
   imports: [
     CommonModule,
+    TranslatePipe,
   ],
   templateUrl: './modal.component.html',
   styles: ``

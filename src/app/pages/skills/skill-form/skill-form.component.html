@@ -5,45 +5,45 @@
 >
   <form #formEl (submit)="$event.preventDefault(); submit()" novalidate role="dialog" aria-modal="true" aria-labelledby="skill-form-title">
     <h3 id="skill-form-title" class="pr-12 mb-6 text-lg font-medium text-gray-800 dark:text-white/90">
-      {{ target ? 'Sửa kỹ năng' : 'Thêm kỹ năng' }}
+      {{ (target ? 'skills.form.editTitle' : 'skills.add') | translate }}
     </h3>
 
     <!-- id phải bind bằng [id], viết id="..." thì thẻ bọc ngoài cũng nhận id đó và label trỏ sai -->
     <!-- wrap-anywhere được kế thừa xuống dòng gợi ý của app-input-field: từ dài (tên nhóm 100 ký tự) không tràn ngang -->
     <div class="min-w-0 space-y-5 wrap-anywhere">
       <div>
-        <app-label for="skill-name">Tên kỹ năng <span class="text-error-500">*</span></app-label>
+        <app-label for="skill-name">{{ 'skills.form.name' | translate }} <span class="text-error-500">*</span></app-label>
         <app-input-field
           [id]="'skill-name'"
           name="name"
-          placeholder="Ví dụ: Angular"
+          [placeholder]="'skills.form.namePlaceholder' | translate"
           [required]="true"
           [value]="form().name"
           (valueChange)="setField('name', '' + $event)"
           [error]="!!errors().name"
-          [hint]="errors().name"
+          [hint]="errors().name | uiText"
           [disabled]="saving()"
         />
       </div>
 
       <div>
-        <app-label for="skill-category">Nhóm</app-label>
+        <app-label for="skill-category">{{ 'skills.form.category' | translate }}</app-label>
         <app-input-field
           [id]="'skill-category'"
           name="category"
-          placeholder="Ví dụ: Frontend"
+          [placeholder]="'skills.form.categoryPlaceholder' | translate"
           [value]="form().category"
           (valueChange)="setField('category', '' + $event)"
           [error]="!!errors().category"
-          [hint]="errors().category ?? (categories.length
-            ? 'Gõ giống hệt nhóm đã có để gom chung. Nhóm đang có: ' + categories.join(', ') + '.'
-            : 'Gõ giống hệt nhóm đã có để gom chung. Để trống nếu không cần nhóm.')"
+          [hint]="(errors().category ?? (categories.length
+            ? { key: 'skills.form.categoryHintWithList', params: { categories: categories.join(', ') } }
+            : { key: 'skills.form.categoryHint' })) | uiText"
           [disabled]="saving()"
         />
       </div>
 
       <div>
-        <app-label for="skill-level">Mức độ <span class="text-error-500">*</span></app-label>
+        <app-label for="skill-level">{{ 'skills.form.level' | translate }} <span class="text-error-500">*</span></app-label>
         <!-- Thẻ select thuần: gắn [selected] cho từng lựa chọn để form sửa hiện đúng mục đang lưu -->
         <select
           id="skill-level"
@@ -59,16 +59,16 @@
             : 'border-gray-300 focus:border-brand-300 focus:ring-brand-500/20 dark:border-gray-700 dark:focus:border-brand-800'"
         >
           @for (level of levels; track level.value) {
-          <option [value]="level.value" [selected]="level.value === form().level">{{ level.label }}</option>
+          <option [value]="level.value" [selected]="level.value === form().level">{{ level.labelKey | translate }}</option>
           }
         </select>
         @if (errors().level) {
-        <p id="skill-level-hint" class="mt-1.5 text-xs text-error-500">{{ errors().level }}</p>
+        <p id="skill-level-hint" class="mt-1.5 text-xs text-error-500">{{ errors().level | uiText }}</p>
         }
       </div>
 
       <div>
-        <app-label for="skill-sortOrder">Thứ tự <span class="text-error-500">*</span></app-label>
+        <app-label for="skill-sortOrder">{{ 'skills.form.sortOrder' | translate }} <span class="text-error-500">*</span></app-label>
         <app-input-field
           [id]="'skill-sortOrder'"
           name="sortOrder"
@@ -80,7 +80,7 @@
           [value]="form().sortOrder"
           (valueChange)="onSortOrderInput($event)"
           [error]="!!errors().sortOrder"
-          [hint]="errors().sortOrder ?? 'Số nhỏ hiện trước, từ 0 tới 9999. Muốn chen giữa 10 và 20 thì gõ 15.'"
+          [hint]="(errors().sortOrder ?? { key: 'skills.form.sortOrderHint' }) | uiText"
           [disabled]="saving()"
         />
       </div>
@@ -89,26 +89,26 @@
         <!-- Không khóa ô đánh dấu lúc đang lưu: app-checkbox khi khóa vẽ dấu tích mờ cả khi chưa chọn -->
         <app-checkbox
           [id]="'skill-isPublished'"
-          label="Hiện trên trang công khai"
+          [label]="'common.showOnSite' | translate"
           [checked]="form().isPublished"
           (checkedChange)="setField('isPublished', $event)"
         />
         <p class="mt-1.5 text-xs" [class]="errors().isPublished ? 'text-error-500' : 'text-gray-500 dark:text-gray-400'">
-          {{ errors().isPublished ?? 'Tắt thì khách không thấy, chỉ người quản trị thấy trong trang này.' }}
+          {{ (errors().isPublished ?? { key: 'common.showOnSiteHint' }) | uiText }}
         </p>
       </div>
     </div>
 
     @if (formError()) {
     <div role="alert" class="mt-5 wrap-anywhere">
-      <app-alert variant="error" title="Chưa lưu được" [message]="formError()" />
+      <app-alert variant="error" [title]="'common.saveFailed' | translate" [message]="formError() | uiText" />
     </div>
     }
 
     <div class="flex items-center justify-end gap-3 mt-6">
-      <app-button size="sm" variant="outline" [disabled]="saving()" (btnClick)="close()">Hủy</app-button>
+      <app-button size="sm" variant="outline" [disabled]="saving()" (btnClick)="close()">{{ 'common.action.cancel' | translate }}</app-button>
       <app-button type="submit" size="sm" [disabled]="saving()">
-        {{ saving() ? 'Đang lưu...' : 'Lưu' }}
+        {{ (saving() ? 'common.action.saving' : 'common.action.save') | translate }}
       </app-button>
     </div>
   </form>

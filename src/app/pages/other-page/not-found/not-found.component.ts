@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { GridShapeComponent } from '../../../shared/components/common/grid-shape/grid-shape.component';
 import { RouterModule } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ADMIN_HOME } from '../../../shared/admin-features';
 
 @Component({
@@ -8,6 +9,7 @@ import { ADMIN_HOME } from '../../../shared/admin-features';
   imports: [
     GridShapeComponent,
     RouterModule,
+    TranslatePipe,
   ],
   templateUrl: './not-found.component.html',
   styles: ``

@@ -1,5 +1,7 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { UiText, UiTextPipe } from '../../i18n/ui-text';
 import { ADMIN_FEATURES, AdminFeature } from '../../shared/admin-features';
 import { AlertComponent } from '../../shared/components/ui/alert/alert.component';
 import { BadgeComponent } from '../../shared/components/ui/badge/badge.component';
@@ -13,11 +15,11 @@ import { apiErrorMessage } from '../../shared/utils/api-error';
 type CountState =
   | { status: 'loading' }
   | { status: 'ready'; value: number }
-  | { status: 'error'; message: string };
+  | { status: 'error'; message: UiText };
 
 @Component({
   selector: 'app-overview',
-  imports: [RouterLink, AlertComponent, BadgeComponent, ButtonComponent],
+  imports: [RouterLink, AlertComponent, BadgeComponent, ButtonComponent, TranslatePipe, UiTextPipe],
   templateUrl: './overview.component.html',
 })
 export class OverviewComponent {

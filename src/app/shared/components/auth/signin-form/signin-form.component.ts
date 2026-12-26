@@ -1,6 +1,8 @@
 import { Component, DestroyRef, ElementRef, Injector, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule, UrlSerializer, UrlTree } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { UiText, UiTextPipe } from '../../../../i18n/ui-text';
 import { AuthService } from '../../../services/auth.service';
 import { apiErrorMessage } from '../../../utils/api-error';
 import { focusAfterRender, restoreSubmitFocus } from '../../../utils/focus';
@@ -26,6 +28,8 @@ const AUTH_PAGES = ['signin', 'signup', 'forgot-password', 'reset-password'];
     InputFieldComponent,
     LabelComponent,
     PasswordFieldComponent,
+    TranslatePipe,
+    UiTextPipe,
   ],
   templateUrl: './signin-form.component.html',
 })
@@ -40,8 +44,8 @@ export class SigninFormComponent {
 
   readonly form = signal<Record<Field, string>>({ username: '', password: '' });
   readonly remember = signal(false);
-  readonly errors = signal<Partial<Record<Field, string>>>({});
-  readonly formError = signal('');
+  readonly errors = signal<Partial<Record<Field, UiText>>>({});
+  readonly formError = signal<UiText | null>(null);
   readonly loading = signal(false);
 
   setField(field: Field, value: string | number) {
@@ -55,10 +59,10 @@ export class SigninFormComponent {
     const username = this.form().username.trim();
     const { password } = this.form();
 
-    this.formError.set('');
+    this.formError.set(null);
     this.errors.set({
-      username: username ? undefined : 'Vui lòng nhập tên đăng nhập.',
-      password: password ? undefined : 'Vui lòng nhập mật khẩu.',
+      username: username ? undefined : { key: 'auth.signIn.usernameRequired' },
+      password: password ? undefined : { key: 'auth.signIn.passwordRequired' },
     });
     if (!username || !password) {
       focusAfterRender(this.injector, () => document.getElementById(username ? 'signin-password' : 'signin-username'));

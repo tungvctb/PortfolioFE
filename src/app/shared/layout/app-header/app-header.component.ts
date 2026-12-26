@@ -2,6 +2,8 @@ import { Component } from '@angular/core';
 import { SidebarService } from '../../services/sidebar.service';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { LanguageToggleComponent } from '../../components/common/language-toggle/language-toggle.component';
 import { ThemeToggleButtonComponent } from '../../components/common/theme-toggle/theme-toggle-button.component';
 import { UserDropdownComponent } from '../../components/header/user-dropdown/user-dropdown.component';
 import { ADMIN_HOME } from '../../admin-features';
@@ -11,8 +13,10 @@ import { ADMIN_HOME } from '../../admin-features';
   imports: [
     CommonModule,
     RouterModule,
+    LanguageToggleComponent,
     ThemeToggleButtonComponent,
     UserDropdownComponent,
+    TranslatePipe,
   ],
   templateUrl: './app-header.component.html',
 })

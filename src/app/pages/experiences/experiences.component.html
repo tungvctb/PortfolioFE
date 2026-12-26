@@ -1,18 +1,18 @@
-<app-page-breadcrumb pageTitle="Quản lý kinh nghiệm" />
+<app-page-breadcrumb [pageTitle]="'layout.breadcrumb.experiences' | translate" />
 
 @if (!canRead()) {
 <div role="alert" class="wrap-anywhere">
   <app-alert
     variant="warning"
-    title="Không có quyền"
-    message="Bạn không có quyền thực hiện thao tác này. Nếu vừa được cấp quyền, hãy đăng xuất rồi đăng nhập lại."
+    [title]="'common.noPermission' | translate"
+    [message]="'common.noPermissionHint' | translate"
   />
 </div>
 } @else {
 <div role="status" class="wrap-anywhere">
   @if (notice(); as n) {
   <div class="mb-6">
-    <app-alert [variant]="n.variant" [title]="n.title" [message]="n.message" />
+    <app-alert [variant]="n.variant" [title]="n.title | uiText" [message]="n.message | uiText" />
   </div>
   }
 </div>
@@ -20,14 +20,14 @@
 <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
   <div class="flex items-center justify-between gap-3 px-4 py-4 sm:px-6">
     <div class="flex flex-wrap items-center min-w-0 gap-x-3 gap-y-1">
-      <h3 id="experiences-list-title" tabindex="-1" class="text-base font-medium text-gray-800 outline-hidden dark:text-white/90">Danh sách kinh nghiệm</h3>
+      <h3 id="experiences-list-title" tabindex="-1" class="text-base font-medium text-gray-800 outline-hidden dark:text-white/90">{{ 'experiences.listTitle' | translate }}</h3>
       @if (loading() && loaded()) {
-      <span role="status" class="text-theme-xs text-gray-500 dark:text-gray-400">Đang tải lại...</span>
+      <span role="status" class="text-theme-xs text-gray-500 dark:text-gray-400">{{ 'common.reloading' | translate }}</span>
       }
     </div>
     @if (canCreate()) {
     <app-button size="sm" className="whitespace-nowrap" [disabled]="!loaded() || !!loadError()" (btnClick)="openForm(null)">
-      Thêm kinh nghiệm
+      {{ 'experiences.add' | translate }}
     </app-button>
     }
   </div>
@@ -35,14 +35,14 @@
   <div class="border-t border-gray-100 dark:border-gray-800" [attr.aria-busy]="loading()">
     @if (loadError()) {
     <div role="alert" class="p-4 space-y-4 sm:p-6 wrap-anywhere">
-      <app-alert variant="error" title="Không tải được danh sách" [message]="loadError()" />
+      <app-alert variant="error" [title]="'common.listLoadFailed' | translate" [message]="loadError() | uiText" />
       <app-button size="sm" variant="outline" [disabled]="loading()" (btnClick)="load()">
-        {{ loading() ? 'Đang tải...' : 'Thử lại' }}
+        {{ (loading() ? 'common.loading' : 'common.action.retry') | translate }}
       </app-button>
     </div>
     } @else if (!loaded()) {
     <p role="status" class="px-4 py-12 text-sm text-center text-gray-500 dark:text-gray-400">
-      Đang tải danh sách...
+      {{ 'common.loadingList' | translate }}
     </p>
     } @else {
     <ul class="divide-y divide-gray-100 dark:divide-gray-800">
@@ -52,14 +52,14 @@
           <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h4 class="min-w-0 text-sm font-medium text-gray-800 dark:text-white/90">{{ item.title }}</h4>
             @if (!item.isPublished) {
-            <span class="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-theme-xs font-medium text-gray-600 dark:bg-white/5 dark:text-gray-400">Đang ẩn</span>
+            <span class="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-theme-xs font-medium text-gray-600 dark:bg-white/5 dark:text-gray-400">{{ 'common.hidden' | translate }}</span>
             }
           </div>
           <p class="mt-0.5 text-sm text-gray-700 dark:text-gray-300">{{ item.organization }}</p>
           <div class="flex flex-wrap mt-1 text-theme-xs gap-x-4 gap-y-1 text-gray-500 dark:text-gray-400">
-            <span>{{ typeLabel(item.type) }}</span>
+            <span>{{ typeLabel(item.type) | uiText }}</span>
             <span>
-              <time [attr.datetime]="item.startDate">{{ period(item) }}</time>
+              <time [attr.datetime]="item.startDate">{{ period(item) | uiText }}</time>
             </span>
           </div>
           @if (item.description) {
@@ -73,8 +73,8 @@
           <button
             type="button"
             (click)="openForm(item)"
-            title="Sửa"
-            [attr.aria-label]="'Sửa ' + item.title + ' – ' + item.organization"
+            [title]="'common.action.edit' | translate"
+            [attr.aria-label]="'common.action.editItem' | translate: { name: item.title + ' – ' + item.organization }"
             class="flex items-center justify-center w-10 h-10 text-gray-500 rounded-lg hover:bg-gray-100 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white/90"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -86,8 +86,8 @@
           <button
             type="button"
             (click)="askDelete(item)"
-            title="Xóa"
-            [attr.aria-label]="'Xóa ' + item.title + ' – ' + item.organization"
+            [title]="'common.action.delete' | translate"
+            [attr.aria-label]="'common.action.deleteItem' | translate: { name: item.title + ' – ' + item.organization }"
             class="flex items-center justify-center w-10 h-10 text-gray-500 rounded-lg hover:bg-error-50 hover:text-error-500 dark:text-gray-400 dark:hover:bg-error-500/15 dark:hover:text-error-500"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -100,8 +100,8 @@
       </li>
       } @empty {
       <li class="px-4 py-12 text-sm text-center text-gray-500 dark:text-gray-400">
-        Chưa có kinh nghiệm nào.
-        @if (canCreate()) { Bấm “Thêm kinh nghiệm” để tạo mục đầu tiên. }
+        {{ 'experiences.empty' | translate }}
+        @if (canCreate()) { {{ 'experiences.emptyHint' | translate }} }
       </li>
       }
     </ul>
@@ -135,26 +135,25 @@
     class="outline-hidden wrap-anywhere"
   >
     <h3 id="experience-delete-dialog-title" class="pr-12 mb-3 text-lg font-medium text-gray-800 dark:text-white/90">
-      Xóa kinh nghiệm?
+      {{ 'experiences.deleteDialog.title' | translate }}
     </h3>
     <div id="experience-delete-dialog-desc" class="space-y-2 text-sm text-gray-500 dark:text-gray-400">
-      <p>
-        <strong class="font-medium text-gray-800 dark:text-white/90">{{ target.title }} – {{ target.organization }}</strong>
-        sẽ bị xóa và không khôi phục được.
+      <p [translateSlots]="'experiences.deleteDialog.message'">
+        <ng-template translateSlot="name"><strong class="font-medium text-gray-800 dark:text-white/90">{{ target.title }} – {{ target.organization }}</strong></ng-template>
       </p>
-      <p>Chỉ muốn khách không thấy thì hãy ẩn mục này.</p>
+      <p>{{ 'common.hideInstead' | translate }}</p>
     </div>
 
     @if (deleteError()) {
     <div role="alert" class="mt-5">
-      <app-alert variant="error" title="Chưa xóa được" [message]="deleteError()" />
+      <app-alert variant="error" [title]="'common.deleteFailed' | translate" [message]="deleteError() | uiText" />
     </div>
     }
 
     <div class="flex items-center justify-end gap-3 mt-6">
-      <app-button size="sm" variant="outline" [disabled]="deleting()" (btnClick)="cancelDelete()">Hủy</app-button>
+      <app-button size="sm" variant="outline" [disabled]="deleting()" (btnClick)="cancelDelete()">{{ 'common.action.cancel' | translate }}</app-button>
       <app-button size="sm" className="bg-error-500! hover:bg-error-600!" [disabled]="deleting()" (btnClick)="confirmDelete()">
-        {{ deleting() ? 'Đang xóa...' : 'Xóa' }}
+        {{ (deleting() ? 'common.action.deleting' : 'common.action.delete') | translate }}
       </app-button>
     </div>
   </div>

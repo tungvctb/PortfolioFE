@@ -2,6 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, Injector, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { UiText, UiTextPipe } from '../../../../i18n/ui-text';
 import { AuthService } from '../../../services/auth.service';
 import { apiErrorMessage, apiFieldErrors } from '../../../utils/api-error';
 import { passwordError } from '../../../utils/auth-rules';
@@ -15,7 +17,16 @@ type Field = 'password' | 'confirm';
 
 @Component({
   selector: 'app-reset-password-form',
-  imports: [FormsModule, RouterModule, AlertComponent, ButtonComponent, LabelComponent, PasswordFieldComponent],
+  imports: [
+    FormsModule,
+    RouterModule,
+    AlertComponent,
+    ButtonComponent,
+    LabelComponent,
+    PasswordFieldComponent,
+    TranslatePipe,
+    UiTextPipe,
+  ],
   templateUrl: './reset-password-form.component.html',
 })
 export class ResetPasswordFormComponent {
@@ -29,12 +40,12 @@ export class ResetPasswordFormComponent {
   readonly validLink: boolean;
 
   readonly form = signal<Record<Field, string>>({ password: '', confirm: '' });
-  readonly errors = signal<Partial<Record<Field, string>>>({});
-  readonly formError = signal('');
+  readonly errors = signal<Partial<Record<Field, UiText>>>({});
+  readonly formError = signal<UiText | null>(null);
   /** Lỗi do link (token sai, hết hạn, đã dùng): kèm đường xin link mới */
   readonly linkError = signal(false);
   readonly loading = signal(false);
-  readonly done = signal('');
+  readonly done = signal(false);
 
   constructor() {
     const route = inject(ActivatedRoute);
@@ -60,13 +71,13 @@ export class ResetPasswordFormComponent {
     if (this.loading() || !this.validLink) return;
 
     const { password, confirm } = this.form();
-    const errors = {
-      password: passwordError(password) || undefined,
-      confirm: !confirm ? 'Vui lòng nhập lại mật khẩu mới.'
-        : confirm !== password ? 'Mật khẩu nhập lại không khớp.'
+    const errors: Partial<Record<Field, UiText>> = {
+      password: passwordError(password) ?? undefined,
+      confirm: !confirm ? { key: 'auth.resetPassword.confirmRequired' }
+        : confirm !== password ? { key: 'auth.resetPassword.confirmMismatch' }
         : undefined,
     };
-    this.formError.set('');
+    this.formError.set(null);
     this.linkError.set(false);
     this.errors.set(errors);
     if (errors.password || errors.confirm) {
@@ -78,12 +89,13 @@ export class ResetPasswordFormComponent {
 
     this.loading.set(true);
     try {
-      this.done.set(await this.auth.resetPassword(this.email, this.token, password));
+      await this.auth.resetPassword(this.email, this.token, password);
+      this.done.set(true);
       this.form.set({ password: '', confirm: '' });
       // Form bị gỡ cùng nút đang giữ focus: chuyển focus sang khối thông báo khi đã render
       focusAfterRender(this.injector, () => document.getElementById('reset-done'));
     } catch (err) {
-      const fieldError = apiFieldErrors(err).find((e) => e.field === 'NewPassword');
+      const fieldError = apiFieldErrors(err).find((e) => e.field.toLowerCase() === 'newpassword');
       if (fieldError) {
         this.errors.set({ password: fieldError.error });
         focusAfterRender(this.injector, () => document.getElementById('reset-password'));

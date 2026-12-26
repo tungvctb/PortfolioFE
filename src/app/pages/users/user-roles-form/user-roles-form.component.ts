@@ -1,4 +1,7 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { UiText, UiTextPipe } from '../../../i18n/ui-text';
 import { AlertComponent } from '../../../shared/components/ui/alert/alert.component';
 import { ButtonComponent } from '../../../shared/components/ui/button/button.component';
 import { ModalComponent } from '../../../shared/components/ui/modal/modal.component';
@@ -7,13 +10,17 @@ import { apiErrorMessage, isNotFound } from '../../../shared/utils/api-error';
 
 const ADMIN_CODE = 'admin';
 
-function isConflict(err: unknown): boolean {
-  return typeof err === 'object' && err !== null && (err as { status?: number }).status === 409;
+/** Role vừa bị người khác đổi. API cũ chưa trả code nên phải nhận ra qua câu báo lỗi. */
+function isRolesChanged(err: unknown): boolean {
+  if (!(err instanceof HttpErrorResponse)) return false;
+  const { code, detail } = err.error ?? {};
+  if (code === 'users.roles_changed') return true; // i18n-ignore: mã lỗi của API, không phải khóa dịch
+  return typeof detail === 'string' && detail.includes('vừa được người khác đổi'); // i18n-ignore: câu của API cũ
 }
 
 @Component({
   selector: 'app-user-roles-form',
-  imports: [AlertComponent, ButtonComponent, ModalComponent],
+  imports: [AlertComponent, ButtonComponent, ModalComponent, TranslatePipe, UiTextPipe],
   templateUrl: './user-roles-form.component.html',
 })
 export class UserRolesFormComponent implements OnInit {
@@ -26,9 +33,9 @@ export class UserRolesFormComponent implements OnInit {
   readonly closed = output<void>();
 
   readonly loading = signal(true);
-  readonly loadError = signal('');
+  readonly loadError = signal<UiText | null>(null);
   readonly saving = signal(false);
-  readonly error = signal('');
+  readonly error = signal<UiText | null>(null);
 
   readonly roles = signal<RoleOption[]>([]);
   /** Role của user lúc mở hộp thoại (gửi làm expectedRoleIds). */
@@ -52,8 +59,8 @@ export class UserRolesFormComponent implements OnInit {
 
   async load(keepError = false) {
     this.loading.set(true);
-    this.loadError.set('');
-    if (!keepError) this.error.set('');
+    this.loadError.set(null);
+    if (!keepError) this.error.set(null);
     try {
       const [detail, roles] = await Promise.all([
         this.userService.get(this.user().id),
@@ -90,20 +97,17 @@ export class UserRolesFormComponent implements OnInit {
     if (this.saving() || this.loading() || this.loadError()) return;
 
     this.saving.set(true);
-    this.error.set('');
+    this.error.set(null);
     try {
       const detail = await this.userService.setRoles(this.user().id, this.selected(), this.original());
       this.saved.emit(detail);
     } catch (err) {
       if (isNotFound(err)) {
         this.notFound.emit(this.user());
-      } else if (isConflict(err)) {
-        const message = apiErrorMessage(err);
-        this.error.set(message);
-        // Chỉ khi role vừa bị người khác đổi mới tải lại bản mới. 409 khác (tự thao tác, tài khoản bảo vệ, hết Admin) giữ nguyên lựa chọn
-        if (message.includes('vừa được người khác đổi')) await this.load(true);
       } else {
         this.error.set(apiErrorMessage(err));
+        // Chỉ khi role vừa bị người khác đổi mới tải lại bản mới. Lỗi khác (tự thao tác, tài khoản bảo vệ, hết Admin) giữ nguyên lựa chọn
+        if (isRolesChanged(err)) await this.load(true);
       }
     } finally {
       this.saving.set(false);

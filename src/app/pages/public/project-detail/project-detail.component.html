@@ -1,27 +1,27 @@
 <a
   routerLink="/projects"
   class="mb-6 inline-block rounded text-sm font-medium text-brand-600 hover:underline focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none dark:text-brand-400"
-  >&larr; Quay lại danh sách</a
+  >&larr; {{ 'publicProjects.detail.back' | translate }}</a
 >
 
 @if (loading()) {
-  <p role="status" class="text-sm text-gray-600 dark:text-gray-400">Đang tải...</p>
+  <p role="status" class="text-sm text-gray-600 dark:text-gray-400">{{ 'common.loading' | translate }}</p>
 } @else if (notFound()) {
   <div role="alert">
-    <h1 class="text-2xl font-bold">Không tìm thấy project</h1>
-    <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Project này không tồn tại hoặc chưa được công khai.</p>
-    <a routerLink="/projects" class="mt-4 inline-block rounded text-sm font-medium text-brand-600 hover:underline focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none dark:text-brand-400">Về danh sách project</a>
+    <h1 class="text-2xl font-bold">{{ 'publicProjects.detail.notFoundTitle' | translate }}</h1>
+    <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{{ 'publicProjects.detail.notFoundDescription' | translate }}</p>
+    <a routerLink="/projects" class="mt-4 inline-block rounded text-sm font-medium text-brand-600 hover:underline focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none dark:text-brand-400">{{ 'publicProjects.detail.backToProjects' | translate }}</a>
   </div>
 } @else if (error()) {
   <div role="alert" class="rounded-xl border border-error-200 bg-error-50 p-4 text-sm text-error-700 dark:border-error-500/30 dark:bg-error-500/15 dark:text-error-400">
-    <p>Không tải được project.</p>
-    <button type="button" (click)="load()" class="mt-2 rounded-lg border border-current px-3 py-1.5 font-medium focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none">Thử lại</button>
+    <p>{{ 'publicProjects.detail.loadError' | translate }}</p>
+    <button type="button" (click)="load()" class="mt-2 rounded-lg border border-current px-3 py-1.5 font-medium focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none">{{ 'common.action.retry' | translate }}</button>
   </div>
 } @else if (project(); as p) {
   <article class="min-w-0">
     <h1 class="text-3xl font-bold break-words">{{ p.title }}</h1>
     <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
-      Tạo ngày <time [attr.datetime]="p.createdAt">{{ p.createdAt | date: 'dd/MM/yyyy' }}</time>
+      <time [attr.datetime]="p.createdAt">{{ 'publicProjects.detail.createdOn' | translate: { date: p.createdAt | localDate } }}</time>
     </p>
 
     @if (p.description) {
@@ -29,7 +29,7 @@
     }
 
     @if (p.technologies.length) {
-      <h2 class="mt-8 mb-2 text-lg font-semibold">Công nghệ</h2>
+      <h2 class="mt-8 mb-2 text-lg font-semibold">{{ 'common.technologies' | translate }}</h2>
       <ul class="flex flex-wrap gap-2">
         @for (t of p.technologies; track $index) {
           <li class="max-w-full rounded-full bg-brand-50 px-3 py-1 text-sm font-medium break-all text-brand-600 dark:bg-brand-500/[0.12] dark:text-brand-400">{{ t }}</li>
@@ -40,10 +40,10 @@
     @if (github() || demo()) {
       <div class="mt-8 flex flex-wrap gap-3">
         @if (github(); as url) {
-          <a [href]="url" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none dark:border-gray-700 dark:hover:bg-white/5">Mã nguồn GitHub</a>
+          <a [href]="url" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none dark:border-gray-700 dark:hover:bg-white/5">{{ 'publicProjects.detail.sourceCode' | translate }}</a>
         }
         @if (demo(); as url) {
-          <a [href]="url" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:outline-none">Xem bản chạy thử</a>
+          <a [href]="url" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:outline-none">{{ 'publicProjects.detail.liveDemo' | translate }}</a>
         }
       </div>
     }

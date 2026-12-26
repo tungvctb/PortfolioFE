@@ -1,7 +1,7 @@
 <!-- Không có kỹ năng nào thì không hiện gì, kể cả tiêu đề -->
 @if (loading()) {
   <div role="status" class="mt-12">
-    <span class="sr-only">Đang tải kỹ năng...</span>
+    <span class="sr-only">{{ 'home.skills.loading' | translate }}</span>
     <div aria-hidden="true" class="animate-pulse motion-reduce:animate-none">
       <div class="mb-4 h-6 w-28 rounded bg-gray-200 dark:bg-gray-800"></div>
       <div class="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -13,19 +13,19 @@
   </div>
 } @else if (error()) {
   <section id="ky-nang" aria-labelledby="ky-nang-title" class="mt-12 scroll-mt-6">
-    <h2 id="ky-nang-title" class="mb-4 text-xl font-semibold">Kỹ năng</h2>
+    <h2 id="ky-nang-title" class="mb-4 text-xl font-semibold">{{ 'home.skills.title' | translate }}</h2>
     <div role="alert" class="rounded-xl border border-error-200 bg-error-50 p-4 text-sm text-error-700 dark:border-error-500/30 dark:bg-error-500/15 dark:text-error-400">
-      <p>Không tải được danh sách kỹ năng.</p>
-      <button type="button" (click)="load()" class="mt-2 rounded-lg border border-current px-3 py-1.5 font-medium focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none">Thử lại</button>
+      <p>{{ 'home.skills.loadError' | translate }}</p>
+      <button type="button" (click)="load()" class="mt-2 rounded-lg border border-current px-3 py-1.5 font-medium focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none">{{ 'common.action.retry' | translate }}</button>
     </div>
   </section>
 } @else if (groups().length) {
   <section id="ky-nang" aria-labelledby="ky-nang-title" class="mt-12 scroll-mt-6">
-    <h2 id="ky-nang-title" class="mb-4 text-xl font-semibold">Kỹ năng</h2>
+    <h2 id="ky-nang-title" class="mb-4 text-xl font-semibold">{{ 'home.skills.title' | translate }}</h2>
     <div class="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      @for (g of groups(); track g.name) {
+      @for (g of groups(); track g.category) {
         <div class="min-w-0 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
-          <h3 class="mb-3 text-base font-semibold wrap-anywhere text-gray-800 dark:text-white/90">{{ g.name }}</h3>
+          <h3 class="mb-3 text-base font-semibold wrap-anywhere text-gray-800 dark:text-white/90">{{ g.category ?? ('home.skills.otherGroup' | translate) }}</h3>
           <ul class="space-y-2.5">
             @for (s of g.skills; track s.id) {
               <li class="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
@@ -39,7 +39,7 @@
                       ></span>
                     }
                   </span>
-                  <span><span class="sr-only">Mức độ: </span>{{ levelLabel(s.level) }}</span>
+                  <span><span class="sr-only">{{ 'home.skills.level' | translate }} </span>{{ levelLabel(s.level) | uiText }}</span>
                 </span>
               </li>
             }

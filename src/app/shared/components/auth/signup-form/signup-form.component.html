@@ -5,18 +5,18 @@
       <path d="M12.7083 5L7.5 10.2083L12.7083 15.4167" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
         stroke-linejoin="round"></path>
     </svg>
-    Về trang đăng nhập
+    {{ 'auth.backToSignIn' | translate }}
   </a>
 </div>
 
 <div class="flex flex-col justify-center flex-1 w-full max-w-md mx-auto">
   <div class="mb-5 sm:mb-8">
     <h1 class="mb-2 font-semibold text-gray-800 text-title-sm dark:text-white/90 sm:text-title-md">
-      Đăng ký
+      {{ 'auth.signUp.title' | translate }}
     </h1>
     @if (!done()) {
     <p class="text-sm text-gray-500 dark:text-gray-400">
-      Nhập thông tin để tạo tài khoản.
+      {{ 'auth.signUp.description' | translate }}
     </p>
     }
   </div>
@@ -30,57 +30,57 @@
          Viền focus vẽ vào trong khung thông báo vì phần tràn ra ngoài bị khung trang cắt mất -->
     <div id="signup-done-message"
       class="rounded-xl group-focus:outline-2 group-focus:-outline-offset-2 group-focus:outline-brand-500 dark:group-focus:outline-brand-400">
-      <app-alert variant="success" title="Đã tạo tài khoản"
-        message="Tài khoản mới chưa có quyền quản trị. Hãy nhờ quản trị viên cấp quyền, sau đó đăng nhập để sử dụng." />
+      <app-alert variant="success" [title]="'auth.signUp.doneTitle' | translate"
+        [message]="'auth.signUp.doneMessage' | translate" />
     </div>
     <a routerLink="/signin"
       class="inline-flex items-center justify-center w-full px-4 py-3 text-sm font-medium text-white rounded-lg bg-brand-500 shadow-theme-xs hover:bg-brand-600">
-      Sang trang đăng nhập
+      {{ 'auth.signUp.goToSignIn' | translate }}
     </a>
   </div>
   } @else {
   <!-- id phải bind bằng [id], viết id="..." thì thẻ bọc ngoài cũng nhận id đó và label trỏ sai -->
   <form #formEl (ngSubmit)="submit()" class="space-y-5">
     <div>
-      <app-label for="signup-username">Tên đăng nhập <span class="text-error-500" aria-hidden="true">*</span></app-label>
-      <app-input-field [id]="'signup-username'" name="username" autocomplete="username" placeholder="Nhập tên đăng nhập"
+      <app-label for="signup-username">{{ 'auth.username' | translate }} <span class="text-error-500" aria-hidden="true">*</span></app-label>
+      <app-input-field [id]="'signup-username'" name="username" autocomplete="username" [placeholder]="'auth.usernamePlaceholder' | translate"
         [required]="true" [value]="form().username" (valueChange)="setField('username', $event)"
-        [error]="!!errors().username" [hint]="errors().username" />
+        [error]="!!errors().username" [hint]="errors().username | uiText" />
     </div>
     <div>
-      <app-label for="signup-fullname">Họ tên <span class="text-error-500" aria-hidden="true">*</span></app-label>
-      <app-input-field [id]="'signup-fullname'" name="fullName" autocomplete="name" placeholder="Nhập họ tên"
+      <app-label for="signup-fullname">{{ 'auth.fullName' | translate }} <span class="text-error-500" aria-hidden="true">*</span></app-label>
+      <app-input-field [id]="'signup-fullname'" name="fullName" autocomplete="name" [placeholder]="'auth.fullNamePlaceholder' | translate"
         [required]="true" [value]="form().fullName" (valueChange)="setField('fullName', $event)"
-        [error]="!!errors().fullName" [hint]="errors().fullName" />
+        [error]="!!errors().fullName" [hint]="errors().fullName | uiText" />
     </div>
     <div>
-      <app-label for="signup-email">Email <span class="text-error-500" aria-hidden="true">*</span></app-label>
-      <app-input-field [id]="'signup-email'" type="email" name="email" autocomplete="email" placeholder="Nhập email"
+      <app-label for="signup-email">{{ 'auth.email' | translate }} <span class="text-error-500" aria-hidden="true">*</span></app-label>
+      <app-input-field [id]="'signup-email'" type="email" name="email" autocomplete="email" [placeholder]="'auth.emailPlaceholder' | translate"
         [required]="true" [value]="form().email" (valueChange)="setField('email', $event)"
-        [error]="!!errors().email" [hint]="errors().email" />
+        [error]="!!errors().email" [hint]="errors().email | uiText" />
     </div>
     <div>
-      <app-label for="signup-password">Mật khẩu <span class="text-error-500" aria-hidden="true">*</span></app-label>
-      <app-password-field [id]="'signup-password'" name="password" autocomplete="new-password" placeholder="Nhập mật khẩu"
+      <app-label for="signup-password">{{ 'auth.password' | translate }} <span class="text-error-500" aria-hidden="true">*</span></app-label>
+      <app-password-field [id]="'signup-password'" name="password" autocomplete="new-password" [placeholder]="'auth.passwordPlaceholder' | translate"
         [required]="true" [value]="form().password" (valueChange)="setField('password', $event)"
         [error]="!!errors().password"
-        [hint]="errors().password || 'Từ 8 tới 72 ký tự, có ít nhất một chữ cái và một chữ số.'" />
+        [hint]="(errors().password | uiText) || ('auth.passwordHint' | translate)" />
     </div>
 
     @if (formError()) {
     <div role="alert" class="wrap-anywhere">
-      <app-alert variant="error" title="Chưa đăng ký được" [message]="formError()" />
+      <app-alert variant="error" [title]="'auth.signUp.failed' | translate" [message]="formError() | uiText" />
     </div>
     }
 
     <app-button type="submit" className="w-full" size="sm" [disabled]="loading()">
-      {{ loading() ? 'Đang đăng ký...' : 'Đăng ký' }}
+      {{ (loading() ? 'auth.signUp.submitting' : 'auth.signUp.title') | translate }}
     </app-button>
   </form>
   }
 
   <p class="mt-5 text-sm font-normal text-center text-gray-700 dark:text-gray-400 sm:text-start">
-    Đã có tài khoản?
-    <a routerLink="/signin" class="text-brand-500 hover:text-brand-600 dark:text-brand-400">Đăng nhập</a>
+    {{ 'auth.signUp.haveAccount' | translate }}
+    <a routerLink="/signin" class="text-brand-500 hover:text-brand-600 dark:text-brand-400">{{ 'auth.signIn.title' | translate }}</a>
   </p>
 </div>

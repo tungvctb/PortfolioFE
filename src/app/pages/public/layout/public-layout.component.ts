@@ -1,13 +1,15 @@
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { filter } from 'rxjs';
 import { AuthService } from '../../../shared/services/auth.service';
+import { LanguageToggleComponent } from '../../../shared/components/common/language-toggle/language-toggle.component';
 import { ThemeToggleButtonComponent } from '../../../shared/components/common/theme-toggle/theme-toggle-button.component';
 import { SITE_INFO } from '../site-info';
 
 @Component({
   selector: 'app-public-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ThemeToggleButtonComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, LanguageToggleComponent, ThemeToggleButtonComponent, TranslatePipe],
   templateUrl: './public-layout.component.html',
   host: { '(document:keydown.escape)': 'closeMenu()' },
 })

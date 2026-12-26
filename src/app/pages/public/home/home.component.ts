@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Project, ProjectService } from '../../../shared/services/project.service';
 import { ProjectCardComponent } from '../project-card/project-card.component';
 import { SITE_INFO } from '../site-info';
@@ -8,12 +9,11 @@ import { ExperienceSectionComponent } from '../experience-section/experience-sec
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, ProjectCardComponent, SkillsSectionComponent, ExperienceSectionComponent],
+  imports: [RouterLink, TranslatePipe, ProjectCardComponent, SkillsSectionComponent, ExperienceSectionComponent],
   templateUrl: './home.component.html',
 })
 export class HomeComponent implements OnInit {
   private readonly service = inject(ProjectService);
-  readonly info = SITE_INFO;
   readonly loading = signal(true);
   readonly error = signal(false);
   readonly featured = signal<Project[]>([]);
@@ -27,7 +27,7 @@ export class HomeComponent implements OnInit {
     this.error.set(false);
     try {
       const list = await this.service.getPublished();
-      this.featured.set(list.slice(0, this.info.featuredCount));
+      this.featured.set(list.slice(0, SITE_INFO.featuredCount));
     } catch {
       this.error.set(true);
     } finally {

@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import type { TextKey, UiText } from '../../i18n/ui-text';
 
 export interface Skill {
   id: string;
@@ -18,14 +19,15 @@ export interface Skill {
 /** Thêm và sửa dùng chung: PUT gửi đủ mọi trường. */
 export type SkillInput = Pick<Skill, 'name' | 'category' | 'level' | 'sortOrder' | 'isPublished'>;
 
-export const SKILL_LEVELS: { value: number; label: string }[] = [
-  { value: 1, label: 'Cơ bản' },
-  { value: 2, label: 'Làm được việc' },
-  { value: 3, label: 'Thành thạo' },
+export const SKILL_LEVELS: { value: number; labelKey: TextKey }[] = [
+  { value: 1, labelKey: 'common.skillLevel.basic' },
+  { value: 2, labelKey: 'common.skillLevel.working' },
+  { value: 3, labelKey: 'common.skillLevel.proficient' },
 ];
 
-export function skillLevelLabel(level: number): string {
-  return SKILL_LEVELS.find((l) => l.value === level)?.label ?? `Mức ${level}`;
+export function skillLevelLabel(level: number): UiText {
+  const key = SKILL_LEVELS.find((l) => l.value === level)?.labelKey;
+  return key ? { key } : { key: 'common.skillLevel.other', params: { level } };
 }
 
 const SKILLS_URL = `${environment.apiUrl}/skills`;

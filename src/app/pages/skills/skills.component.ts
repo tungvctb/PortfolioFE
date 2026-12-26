@@ -1,4 +1,6 @@
 import { Component, Injector, afterNextRender, computed, effect, inject, signal, untracked } from '@angular/core';
+import { TranslatePipe, TranslateSlotDirective, TranslateSlotsComponent } from '@ngx-translate/core';
+import { UiText, UiTextPipe } from '../../i18n/ui-text';
 import { PageBreadcrumbComponent } from '../../shared/components/common/page-breadcrumb/page-breadcrumb.component';
 import { AlertComponent } from '../../shared/components/ui/alert/alert.component';
 import { ButtonComponent } from '../../shared/components/ui/button/button.component';
@@ -11,15 +13,25 @@ import { SkillFormComponent } from './skill-form/skill-form.component';
 
 interface Notice {
   variant: 'success' | 'warning';
-  title: string;
-  message: string;
+  title: UiText;
+  message: UiText;
 }
 
 const MAX_SORT_ORDER = 9999;
 
 @Component({
   selector: 'app-skills',
-  imports: [AlertComponent, ButtonComponent, ModalComponent, PageBreadcrumbComponent, SkillFormComponent],
+  imports: [
+    AlertComponent,
+    ButtonComponent,
+    ModalComponent,
+    PageBreadcrumbComponent,
+    SkillFormComponent,
+    TranslatePipe,
+    TranslateSlotDirective,
+    TranslateSlotsComponent,
+    UiTextPipe,
+  ],
   templateUrl: './skills.component.html',
 })
 export class SkillsComponent {
@@ -37,7 +49,7 @@ export class SkillsComponent {
   /** Đã tải xong ít nhất một lần: tải lại thì giữ danh sách cũ trên màn hình. */
   readonly loaded = signal(false);
   readonly loading = signal(false);
-  readonly loadError = signal('');
+  readonly loadError = signal<UiText | null>(null);
   readonly notice = signal<Notice | null>(null);
 
   readonly formOpen = signal(false);
@@ -46,7 +58,7 @@ export class SkillsComponent {
 
   readonly deleteTarget = signal<Skill | null>(null);
   readonly deleting = signal(false);
-  readonly deleteError = signal('');
+  readonly deleteError = signal<UiText | null>(null);
 
   /** Thứ tự điền sẵn khi thêm mới: số lớn nhất + 10. */
   readonly nextSortOrder = computed(() => {
@@ -75,7 +87,7 @@ export class SkillsComponent {
   async load() {
     const mySeq = ++this.seq;
     this.loading.set(true);
-    this.loadError.set('');
+    this.loadError.set(null);
     try {
       const list = await this.skillService.getAll();
       if (mySeq !== this.seq) return;
@@ -106,8 +118,8 @@ export class SkillsComponent {
     this.formOpen.set(false);
     this.notice.set({
       variant: 'success',
-      title: isNew ? 'Đã thêm kỹ năng' : 'Đã lưu thay đổi',
-      message: saved.name,
+      title: { key: isNew ? 'skills.notice.added' : 'common.changesSaved' },
+      message: { text: saved.name },
     });
     // Vị trí phụ thuộc thứ tự do server sắp, nên tải lại thay vì tự chèn
     this.load();
@@ -123,7 +135,7 @@ export class SkillsComponent {
     if (this.modalOpen()) return;
 
     this.notice.set(null);
-    this.deleteError.set('');
+    this.deleteError.set(null);
     this.deleteTarget.set(skill);
     // Chờ Angular vẽ xong hộp thoại rồi mới đưa focus vào
     afterNextRender(() => document.getElementById('skill-delete-dialog')?.focus(), { injector: this.injector });
@@ -138,12 +150,16 @@ export class SkillsComponent {
     if (!target || this.deleting()) return;
 
     this.deleting.set(true);
-    this.deleteError.set('');
+    this.deleteError.set(null);
     try {
       await this.skillService.delete(target.id);
       this.deleteTarget.set(null);
       this.skills.update((list) => list.filter((s) => s.id !== target.id));
-      this.notice.set({ variant: 'success', title: 'Đã xóa kỹ năng', message: target.name });
+      this.notice.set({
+        variant: 'success',
+        title: { key: 'skills.notice.deleted' },
+        message: { text: target.name },
+      });
       this.focusListTitle();
       this.load();
     } catch (err) {
@@ -168,8 +184,8 @@ export class SkillsComponent {
   private reloadMissing(skill: Skill) {
     this.notice.set({
       variant: 'warning',
-      title: 'Không tìm thấy kỹ năng',
-      message: `“${skill.name}” đã bị xóa, có thể bởi người khác. Danh sách đã được tải lại.`,
+      title: { key: 'skills.notice.notFound' },
+      message: { key: 'skills.notice.missing', params: { name: skill.name } },
     });
     this.load();
   }

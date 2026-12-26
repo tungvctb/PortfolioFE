@@ -1,4 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { TextKey, UiTextPipe } from '../../../i18n/ui-text';
 import {
   EXPERIENCE_TYPES,
   Experience,
@@ -8,12 +10,13 @@ import {
 
 export interface ExperienceGroup {
   type: number;
-  label: string;
+  labelKey: TextKey;
   items: Experience[];
 }
 
 @Component({
   selector: 'app-experience-section',
+  imports: [TranslatePipe, UiTextPipe],
   templateUrl: './experience-section.component.html',
 })
 export class ExperienceSectionComponent implements OnInit {
@@ -25,7 +28,7 @@ export class ExperienceSectionComponent implements OnInit {
   readonly groups = computed<ExperienceGroup[]>(() =>
     EXPERIENCE_TYPES.map((t) => ({
       type: t.value,
-      label: t.label,
+      labelKey: t.labelKey,
       items: this.experiences().filter((e) => e.type === t.value),
     })).filter((g) => g.items.length),
   );

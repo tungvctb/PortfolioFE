@@ -11,28 +11,28 @@
     class="outline-hidden wrap-anywhere"
   >
     <h3 id="roles-dialog-title" class="pr-12 mb-1 text-lg font-medium text-gray-800 dark:text-white/90">
-      Gán role
+      {{ 'users.action.assignRoles' | translate }}
     </h3>
     <p class="mb-5 text-sm text-gray-500 dark:text-gray-400">
-      Người dùng: <strong class="font-medium text-gray-800 dark:text-white/90">{{ user().username }}</strong>
+      {{ 'users.roles.user' | translate }} <strong class="font-medium text-gray-800 dark:text-white/90">{{ user().username }}</strong>
     </p>
 
     @if (loading()) {
-    <p role="status" class="py-8 text-sm text-center text-gray-500 dark:text-gray-400">Đang tải...</p>
+    <p role="status" class="py-8 text-sm text-center text-gray-500 dark:text-gray-400">{{ 'common.loading' | translate }}</p>
     } @else if (loadError()) {
     <div role="alert" class="space-y-4">
-      <app-alert variant="error" title="Không tải được dữ liệu" [message]="loadError()" />
-      <app-button size="sm" variant="outline" (btnClick)="load()">Thử lại</app-button>
+      <app-alert variant="error" [title]="'users.roles.loadFailed' | translate" [message]="loadError() | uiText" />
+      <app-button size="sm" variant="outline" (btnClick)="load()">{{ 'common.action.retry' | translate }}</app-button>
     </div>
     } @else {
     @if (error()) {
     <div role="alert" class="mb-4">
-      <app-alert variant="error" title="Chưa lưu được" [message]="error()" />
+      <app-alert variant="error" [title]="'common.saveFailed' | translate" [message]="error() | uiText" />
     </div>
     }
 
     <fieldset class="min-w-0 space-y-3" [disabled]="saving()">
-      <legend class="sr-only">Role của người dùng</legend>
+      <legend class="sr-only">{{ 'users.roles.legend' | translate }}</legend>
       @for (role of roles(); track role.id) {
       <div class="rounded-xl border border-gray-200 p-3 dark:border-gray-800" [class.opacity-60]="locked(role)">
         <div class="flex items-start gap-3">
@@ -53,23 +53,23 @@
             }
             @if (role.permissions.length) {
             <p class="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">
-              Quyền: {{ role.permissions.join(', ') }}
+              {{ 'users.roles.permissions' | translate: { permissions: role.permissions.join(', ') } }}
             </p>
             }
             @if (!role.canAssign) {
             <p class="mt-1 text-theme-xs text-warning-600 dark:text-orange-400">
-              Bạn không thể cấp hoặc gỡ role này vì nó có quyền bạn không có.
+              {{ 'users.roles.cannotAssign' | translate }}
             </p>
             } @else if (user().isProtected && role.code === 'admin') {
             <p class="mt-1 text-theme-xs text-warning-600 dark:text-orange-400">
-              Không thể gỡ role Admin của tài khoản hệ thống.
+              {{ 'users.roles.protectedAdmin' | translate }}
             </p>
             }
           </div>
         </div>
       </div>
       } @empty {
-      <p class="py-4 text-sm text-center text-gray-500 dark:text-gray-400">Chưa có role nào để gán.</p>
+      <p class="py-4 text-sm text-center text-gray-500 dark:text-gray-400">{{ 'users.roles.empty' | translate }}</p>
       }
     </fieldset>
 
@@ -77,20 +77,20 @@
     <div role="alert" class="mt-4">
       <app-alert
         variant="warning"
-        title="Cấp role Admin"
-        message="Người này sẽ có toàn quyền, gồm cả quyền khóa và xóa người khác."
+        [title]="'users.roles.grantAdminTitle' | translate"
+        [message]="'users.roles.grantAdminMessage' | translate"
       />
     </div>
     }
 
     <p class="mt-4 text-theme-xs text-gray-500 dark:text-gray-400">
-      Người này có quyền mới sau tối đa 15 phút, hoặc ngay khi đăng nhập lại.
+      {{ 'users.roles.delayNote' | translate }}
     </p>
 
     <div class="flex items-center justify-end gap-3 mt-6">
-      <app-button size="sm" variant="outline" [disabled]="saving()" (btnClick)="cancel()">Hủy</app-button>
+      <app-button size="sm" variant="outline" [disabled]="saving()" (btnClick)="cancel()">{{ 'common.action.cancel' | translate }}</app-button>
       <app-button size="sm" [disabled]="saving() || !dirty()" (btnClick)="save()">
-        {{ saving() ? 'Đang lưu...' : 'Lưu' }}
+        {{ (saving() ? 'common.action.saving' : 'common.action.save') | translate }}
       </app-button>
     </div>
     }

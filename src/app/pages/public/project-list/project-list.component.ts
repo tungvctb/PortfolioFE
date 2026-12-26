@@ -1,10 +1,11 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Project, ProjectService } from '../../../shared/services/project.service';
 import { ProjectCardComponent } from '../project-card/project-card.component';
 
 @Component({
   selector: 'app-project-list',
-  imports: [ProjectCardComponent],
+  imports: [ProjectCardComponent, TranslatePipe],
   templateUrl: './project-list.component.html',
 })
 export class ProjectListComponent implements OnInit {

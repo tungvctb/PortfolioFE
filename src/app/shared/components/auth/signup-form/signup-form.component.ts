@@ -1,9 +1,10 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, Injector, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { TextKey, UiText, UiTextPipe } from '../../../../i18n/ui-text';
 import { AuthService } from '../../../services/auth.service';
-import { apiErrorMessage, apiFieldErrors } from '../../../utils/api-error';
+import { apiErrorMessage, apiFieldErrors, joinFieldErrors } from '../../../utils/api-error';
 import { passwordError } from '../../../utils/auth-rules';
 import { focusAfterRender, restoreSubmitFocus } from '../../../utils/focus';
 import { InputFieldComponent } from '../../form/input/input-field.component';
@@ -13,7 +14,7 @@ import { AlertComponent } from '../../ui/alert/alert.component';
 import { ButtonComponent } from '../../ui/button/button.component';
 
 type Field = 'username' | 'fullName' | 'email' | 'password';
-type Errors = Partial<Record<Field, string>>;
+type Errors = Partial<Record<Field, UiText>>;
 
 // Thứ tự trên form, để focus ô sai đầu tiên
 const FIELDS: Field[] = ['username', 'fullName', 'email', 'password'];
@@ -24,12 +25,6 @@ const isEmail = (v: string) => {
   const i = v.indexOf('@');
   return i > 0 && i < v.length - 1 && i === v.lastIndexOf('@');
 };
-
-/** Tìm ô theo tên field của server ("Username", "$.fullName"...). */
-const toField = (name: unknown): Field | undefined =>
-  typeof name === 'string'
-    ? FIELDS.find((f) => f.toLowerCase() === name.replace(/^\$\./, '').toLowerCase())
-    : undefined;
 
 // FormsModule chặn trình duyệt tự gửi form, tránh đưa mật khẩu lên URL
 @Component({
@@ -42,6 +37,8 @@ const toField = (name: unknown): Field | undefined =>
     InputFieldComponent,
     LabelComponent,
     PasswordFieldComponent,
+    TranslatePipe,
+    UiTextPipe,
   ],
   templateUrl: './signup-form.component.html',
 })
@@ -52,7 +49,7 @@ export class SignupFormComponent {
 
   readonly form = signal<Record<Field, string>>({ ...EMPTY });
   readonly errors = signal<Errors>({});
-  readonly formError = signal('');
+  readonly formError = signal<UiText | null>(null);
   readonly loading = signal(false);
   readonly done = signal(false);
 
@@ -68,7 +65,7 @@ export class SignupFormComponent {
     const { username, fullName, email, password } = this.form();
     const body = { username: username.trim(), fullName: fullName.trim(), email: email.trim(), password };
 
-    this.formError.set('');
+    this.formError.set(null);
     if (this.showErrors(this.validate(body))) return;
 
     this.loading.set(true);
@@ -86,13 +83,15 @@ export class SignupFormComponent {
   }
 
   private validate(v: Record<Field, string>): Errors {
-    const text = (s: string, name: string) =>
-      !s ? `${name} không được để trống.` : s.length > 255 ? `${name} không được vượt quá 255 ký tự.` : undefined;
+    const check = (s: string, required: TextKey, maxLength: TextKey): UiText | undefined =>
+      !s ? { key: required } : s.length > 255 ? { key: maxLength } : undefined;
     return {
-      username: text(v.username, 'Tên đăng nhập'),
-      fullName: text(v.fullName, 'Họ tên'),
-      email: text(v.email, 'Email') ?? (isEmail(v.email) ? undefined : 'Email không đúng định dạng.'),
-      password: passwordError(v.password) || undefined,
+      username: check(v.username, 'validation.username.required', 'validation.username.maxLength'),
+      fullName: check(v.fullName, 'validation.fullName.required', 'validation.fullName.maxLength'),
+      email:
+        check(v.email, 'validation.email.required', 'validation.email.maxLength') ??
+        (isEmail(v.email) ? undefined : { key: 'validation.email.format' }),
+      password: passwordError(v.password) ?? undefined,
     };
   }
 
@@ -106,30 +105,17 @@ export class SignupFormComponent {
 
   private handleError(err: unknown) {
     const errors: Errors = {};
-    const others: string[] = [];
-
-    // 400 từ validator: mảng { field, error }, câu tiếng Việt nên hiện nguyên văn
+    const others: UiText[] = [];
     for (const { field, error } of apiFieldErrors(err)) {
-      const key = toField(field);
-      if (key) errors[key] ??= error;
-      else if (error) others.push(error);
-    }
-    // Field không khớp ô nào thì hiện câu của server ở vùng lỗi chung
-    let message = others.join(' ');
-
-    // 400 do ASP.NET tự bắt: errors là object, câu tiếng Anh nên thay bằng câu chung
-    const raw = err instanceof HttpErrorResponse && err.status === 400 ? err.error?.errors : null;
-    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
-      for (const key of Object.keys(raw)) {
-        const f = toField(key);
-        if (f) errors[f] = 'Giá trị chưa hợp lệ.';
-      }
-      message = 'Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.';
+      // Server trả field viết hoa chữ đầu (FullName), so không phân biệt hoa thường
+      const name = FIELDS.find((f) => f.toLowerCase() === field.toLowerCase());
+      if (name) errors[name] ??= error;
+      else others.push(error);
     }
 
     // Trùng tài khoản (detail), 429, mất máy chủ: vùng lỗi chung, giữ dữ liệu đã nhập
     const hasFieldError = this.showErrors(errors);
-    this.formError.set(message || (hasFieldError ? '' : apiErrorMessage(err)));
+    this.formError.set(joinFieldErrors(others) ?? (hasFieldError ? null : apiErrorMessage(err)));
     if (!hasFieldError) restoreSubmitFocus(this.injector, () => this.formEl()?.nativeElement);
   }
 }

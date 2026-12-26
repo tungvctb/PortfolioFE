@@ -5,87 +5,87 @@
 >
   <form (ngSubmit)="submit()" role="dialog" aria-modal="true" aria-labelledby="project-form-title">
     <h3 id="project-form-title" class="pr-12 mb-6 text-lg font-medium text-gray-800 dark:text-white/90">
-      {{ target ? 'Sửa project' : 'Thêm project' }}
+      {{ (target ? 'projects.form.editTitle' : 'projects.add') | translate }}
     </h3>
 
     <!-- id phải bind bằng [id], viết id="..." thì thẻ bọc ngoài cũng nhận id đó và label trỏ sai -->
     <div class="space-y-5">
       <div>
-        <app-label for="project-title">Tiêu đề <span class="text-error-500">*</span></app-label>
+        <app-label for="project-title">{{ 'projects.form.title' | translate }} <span class="text-error-500">*</span></app-label>
         <app-input-field
           [id]="'project-title'"
           name="title"
-          placeholder="Tên project"
+          [placeholder]="'projects.form.titlePlaceholder' | translate"
           [value]="form().title"
           (valueChange)="setField('title', $event)"
           [error]="!!errors().title"
-          [hint]="errors().title"
+          [hint]="errors().title | uiText"
           [disabled]="saving()"
         />
       </div>
 
       <div>
-        <app-label for="project-description">Mô tả</app-label>
+        <app-label for="project-description">{{ 'projects.form.description' | translate }}</app-label>
         <app-text-area
           [id]="'project-description'"
           name="description"
-          placeholder="Project làm gì, dùng công nghệ nào"
+          [placeholder]="'projects.form.descriptionPlaceholder' | translate"
           [rows]="5"
           [value]="form().description"
           (valueChange)="setField('description', $event)"
           [error]="!!errors().description"
-          [hint]="errors().description ?? ''"
+          [hint]="errors().description | uiText"
           [className]="errors().description ? 'border-error-500!' : ''"
           [disabled]="saving()"
         />
       </div>
 
       <div>
-        <app-label for="project-githubUrl">Link GitHub</app-label>
+        <app-label for="project-githubUrl">{{ 'projects.form.githubUrl' | translate }}</app-label>
         <app-input-field
           [id]="'project-githubUrl'"
           name="githubUrl"
           type="url"
-          placeholder="https://github.com/ten/repo"
+          [placeholder]="'projects.form.githubUrlPlaceholder' | translate"
           [value]="form().githubUrl"
           (valueChange)="setField('githubUrl', $event)"
           [error]="!!errors().githubUrl"
-          [hint]="errors().githubUrl"
+          [hint]="errors().githubUrl | uiText"
           [disabled]="saving()"
         />
       </div>
 
       @if (canEditImage) {
       <div>
-        <app-label for="project-image">Ảnh bìa</app-label>
+        <app-label for="project-image">{{ 'projects.form.image' | translate }}</app-label>
         <app-image-picker
           inputId="project-image"
           [currentUrl]="target?.imageUrl ?? null"
           [disabled]="saving()"
           [progress]="imageProgress()"
-          [error]="imageError()"
+          [error]="imageError() | uiText"
           (selectionChange)="onImageChange($event)"
         />
       </div>
       }
 
       <div>
-        <app-label for="project-demoUrl">Link demo</app-label>
+        <app-label for="project-demoUrl">{{ 'projects.form.demoUrl' | translate }}</app-label>
         <app-input-field
           [id]="'project-demoUrl'"
           name="demoUrl"
           type="url"
-          placeholder="https://ten-project.vercel.app"
+          [placeholder]="'projects.form.demoUrlPlaceholder' | translate"
           [value]="form().demoUrl"
           (valueChange)="setField('demoUrl', $event)"
           [error]="!!errors().demoUrl"
-          [hint]="errors().demoUrl"
+          [hint]="errors().demoUrl | uiText"
           [disabled]="saving()"
         />
       </div>
 
       <div>
-        <app-label for="project-technologies">Công nghệ</app-label>
+        <app-label for="project-technologies">{{ 'common.technologies' | translate }}</app-label>
         <app-input-field
           [id]="'project-technologies'"
           name="technologies"
@@ -93,13 +93,13 @@
           [value]="form().technologies"
           (valueChange)="setField('technologies', $event)"
           [error]="!!errors().technologies"
-          [hint]="errors().technologies ?? 'Ngăn cách bằng dấu phẩy, tối đa 20 công nghệ.'"
+          [hint]="(errors().technologies ?? { key: 'projects.form.technologiesHint' }) | uiText"
           [disabled]="saving()"
         />
       </div>
 
       <div>
-        <app-label for="project-sortOrder">Thứ tự</app-label>
+        <app-label for="project-sortOrder">{{ 'projects.form.sortOrder' | translate }}</app-label>
         <app-input-field
           [id]="'project-sortOrder'"
           name="sortOrder"
@@ -110,7 +110,7 @@
           [value]="form().sortOrder"
           (valueChange)="setField('sortOrder', $event)"
           [error]="!!errors().sortOrder"
-          [hint]="errors().sortOrder ?? 'Số nhỏ hiện trước, từ 0 đến 100000.'"
+          [hint]="(errors().sortOrder ?? { key: 'projects.form.sortOrderHint' }) | uiText"
           [disabled]="saving()"
         />
       </div>
@@ -128,28 +128,28 @@
             [attr.aria-describedby]="'project-isPublished-hint'"
             (change)="setPublished($any($event.target).checked)"
           />
-          Hiện công khai
+          {{ 'projects.form.published' | translate }}
         </label>
         <p
           id="project-isPublished-hint"
           class="mt-1.5 text-xs"
           [class]="errors().isPublished ? 'text-error-500' : 'text-gray-500'"
         >
-          {{ errors().isPublished ?? 'Tắt = nháp, chỉ bạn thấy.' }}
+          {{ (errors().isPublished ?? { key: 'projects.form.publishedHint' }) | uiText }}
         </p>
       </div>
     </div>
 
-    @if (formError()) {
+    @if (alertMessage()) {
     <div role="alert" class="mt-5 wrap-anywhere">
-      <app-alert variant="error" title="Chưa lưu được" [message]="formError()" />
+      <app-alert variant="error" [title]="'common.saveFailed' | translate" [message]="alertMessage() | uiText" />
     </div>
     }
 
     <div class="flex items-center justify-end gap-3 mt-6">
-      <app-button size="sm" variant="outline" [disabled]="saving()" (btnClick)="close()">Hủy</app-button>
+      <app-button size="sm" variant="outline" [disabled]="saving()" (btnClick)="close()">{{ 'common.action.cancel' | translate }}</app-button>
       <app-button type="submit" size="sm" [disabled]="saving()">
-        {{ saving() ? 'Đang lưu...' : 'Lưu' }}
+        {{ (saving() ? 'common.action.saving' : 'common.action.save') | translate }}
       </app-button>
     </div>
   </form>
