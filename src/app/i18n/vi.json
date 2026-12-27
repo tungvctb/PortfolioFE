@@ -376,7 +376,6 @@
       "description": "Nhập email của tài khoản để xin đặt lại mật khẩu.",
       "emailRequired": "Vui lòng nhập email.",
       "doneTitle": "Đã nhận yêu cầu",
-      "doneNote": "Hệ thống hiện chưa gửi email tự động. Nếu không nhận được link, hãy liên hệ quản trị viên.",
       "failed": "Chưa gửi được yêu cầu",
       "submit": "Gửi yêu cầu",
       "submitting": "Đang gửi...",

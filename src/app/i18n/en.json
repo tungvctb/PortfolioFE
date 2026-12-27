@@ -376,7 +376,6 @@
       "description": "Enter your account email to request a password reset.",
       "emailRequired": "Please enter your email.",
       "doneTitle": "Request received",
-      "doneNote": "The system does not send emails automatically yet. If you do not receive a link, please contact an administrator.",
       "failed": "Could not send the request",
       "submit": "Send request",
       "submitting": "Sending...",
