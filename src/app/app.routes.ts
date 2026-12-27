@@ -58,6 +58,11 @@ export const routes: Routes = [
         title:'titles.users'
       },
       {
+        path:'roles',
+        loadComponent:() => import('./pages/roles/roles.component').then((m) => m.RolesComponent),
+        title:'titles.roles'
+      },
+      {
         path:'skills',
         loadComponent:() => import('./pages/skills/skills.component').then((m) => m.SkillsComponent),
         title:'titles.skills'

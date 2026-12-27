@@ -31,14 +31,14 @@ export interface UserDetail extends UserListItem {
   updatedBy: string | null;
 }
 
+/** Một dòng của GET /api/roles, chỉ các trường trang user cần. */
 export interface RoleOption {
   id: string;
   code: string;
   name: string;
   description: string | null;
-  permissions: string[];
-  /** false khi role có quyền mà người gọi không có. */
-  canAssign: boolean;
+  status: 'ACTIVE' | 'INACTIVE';
+  isSystem: boolean;
 }
 
 export interface PagedResult<T> {
@@ -96,6 +96,7 @@ export class UserService {
     return firstValueFrom(this.http.delete<void>(`${USERS_URL}/${encodeURIComponent(id)}`));
   }
 
+  /** Cần roles.read. */
   roles(): Promise<RoleOption[]> {
     return firstValueFrom(this.http.get<RoleOption[]>(ROLES_URL));
   }

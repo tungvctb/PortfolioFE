@@ -19,7 +19,7 @@
       </p>
 
       <ul class="grid gap-4 sm:grid-cols-2">
-        @for (feature of available; track feature.key) {
+        @for (feature of available(); track feature.key) {
         <li class="flex flex-col min-w-0 p-4 border border-gray-200 rounded-xl dark:border-gray-800">
           <div class="flex items-start justify-between gap-3">
             <h4 class="min-w-0 text-sm font-semibold text-gray-800 wrap-anywhere dark:text-white/90">

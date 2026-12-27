@@ -4,6 +4,13 @@ import type { UiText } from '../../i18n/ui-text';
 export const isNotFound = (err: unknown): boolean =>
   err instanceof HttpErrorResponse && err.status === 404;
 
+/** Mã lỗi ổn định của backend (trường `code` trong problem+json), không có thì null. So bằng mã, không so câu chữ. */
+export function apiErrorCode(err: unknown): string | null {
+  if (!(err instanceof HttpErrorResponse)) return null;
+  const code: unknown = err.error?.code;
+  return typeof code === 'string' ? code : null;
+}
+
 /**
  * Câu báo lỗi cho người dùng. Backend trả problem+json, thông báo nằm ở detail và đã đúng ngôn ngữ
  * đang hiện (nhờ languageInterceptor), nên để nguyên văn.

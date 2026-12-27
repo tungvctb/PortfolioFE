@@ -117,7 +117,7 @@
 
         @if (showActions(user)) {
         <div class="flex shrink-0 gap-1">
-          @if (canUpdate()) {
+          @if (canAssignRoles()) {
           <button
             type="button"
             (click)="openRoles(user)"
@@ -129,6 +129,8 @@
               <path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3ZM9 12l2 2 4-4" />
             </svg>
           </button>
+          }
+          @if (canUpdate()) {
           @if (user.status === 'INACTIVE' || user.lockoutEndAt) {
           <button
             type="button"

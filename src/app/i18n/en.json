@@ -39,7 +39,9 @@
       "study": "Education",
       "other": "Type {{type}}"
     },
-    "periodUntilNow": "{{from}} – present"
+    "periodUntilNow": "{{from}} – present",
+    "systemRole": "System",
+    "roleInactive": "Inactive"
   },
   "layout": {
     "menu": "Menu",
@@ -60,7 +62,8 @@
       "projects": "Manage projects",
       "users": "Manage users",
       "skills": "Manage skills",
-      "experiences": "Manage experience"
+      "experiences": "Manage experience",
+      "roles": "Roles and permissions"
     },
     "public": {
       "skipToContent": "Skip to main content",
@@ -87,6 +90,7 @@
     "overview": "Overview | Portfolio",
     "projects": "Projects | Portfolio",
     "users": "Users | Portfolio",
+    "roles": "Roles and permissions | Portfolio",
     "skills": "Skills | Portfolio",
     "experiences": "Experience | Portfolio",
     "signIn": "Sign in | Portfolio",
@@ -312,6 +316,10 @@
     "users": {
       "name": "Users",
       "description": "View, search, lock and delete users, and assign roles."
+    },
+    "roles": {
+      "name": "Roles and permissions",
+      "description": "Create roles and set the permissions of each role."
     }
   },
   "validation": {
@@ -484,13 +492,66 @@
       "user": "User:",
       "loadFailed": "Could not load data",
       "legend": "Roles of this user",
-      "permissions": "Permissions: {{permissions}}",
-      "cannotAssign": "You cannot grant or remove this role because it has permissions you do not have.",
       "protectedAdmin": "The Admin role cannot be removed from the system account.",
+      "inactiveHint": "This role is inactive, so it cannot be granted.",
       "empty": "There are no roles to assign.",
       "grantAdminTitle": "Granting the Admin role",
       "grantAdminMessage": "This person will have full access, including locking and deleting other users.",
       "delayNote": "New permissions take effect within 15 minutes, or as soon as this person signs in again."
+    }
+  },
+  "roles": {
+    "title": "Roles",
+    "intro": "System roles (Admin, Editor, Viewer) are read-only. Assign roles to people on the Users page.",
+    "add": "Create role",
+    "empty": "There are no roles yet.",
+    "userCount": "Users: {{count}}",
+    "permissionCount": "Permissions: {{count}}",
+    "action": {
+      "viewPermissionsOf": "View permissions of {{name}}",
+      "editPermissionsOf": "Edit permissions of {{name}}"
+    },
+    "form": {
+      "editTitle": "Edit role",
+      "name": "Role name",
+      "namePlaceholder": "For example: Content editor",
+      "nameHint": "{{min}} to {{max}} characters, different from other roles and from the system role names.",
+      "description": "Description",
+      "descriptionPlaceholder": "What this role is for (optional)",
+      "descriptionCount": "{{count}}/{{max}} characters",
+      "newRoleNote": "A new role has no permissions. After creating it, use the permissions button on its row to set them. The role code is made from the name and does not change later."
+    },
+    "errors": {
+      "nameRequired": "Enter a role name.",
+      "nameLength": "The role name must be {{min}} to {{max}} characters long.",
+      "descriptionTooLong": "The description must not exceed {{max}} characters."
+    },
+    "notice": {
+      "created": "Role created",
+      "deleted": "Role deleted",
+      "permissionsSaved": "Role permissions saved",
+      "notFound": "Role not found",
+      "missing": "“{{name}}” no longer exists. Someone else may have deleted it."
+    },
+    "deleteDialog": {
+      "title": "Delete role?",
+      "message": "The role {{name}} and its permissions will be deleted. This cannot be undone.",
+      "inUse": "This role is assigned to {{count}} users. Remove it from them on the Users page before deleting it."
+    },
+    "permissions": {
+      "title": "Role permissions",
+      "roleLabel": "Role:",
+      "selected": "{{count}}/{{total}} permissions selected",
+      "loadFailed": "Could not load permissions",
+      "systemLocked": "System roles are read-only. Their permissions cannot be changed.",
+      "readOnly": "You can only view these. You do not have the permission to change role permissions.",
+      "ownOnly": "You cannot view the permission catalog, so only the permissions this role has are shown.",
+      "none": "This role has no permissions.",
+      "adminOnly": "Only the Admin role has this permission. It cannot be granted to a custom role.",
+      "notOwned": "You do not have this permission, so you cannot grant it.",
+      "changedTitle": "The role permissions have just changed",
+      "changedMessage": "Someone else has just changed the permissions of this role. The latest version has been loaded and your changes were not saved. Select again, then save.",
+      "delayNote": "People with this role get the new permissions within 15 minutes, or as soon as they sign in again."
     }
   },
   "errors": {

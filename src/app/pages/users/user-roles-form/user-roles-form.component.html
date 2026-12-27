@@ -45,24 +45,27 @@
             class="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded-md accent-brand-500 disabled:cursor-not-allowed"
           />
           <div class="min-w-0 flex-1">
-            <label [for]="'role-' + role.id" class="block text-sm font-medium text-gray-800 cursor-pointer dark:text-white/90">
-              {{ role.name }}
-            </label>
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <label [for]="'role-' + role.id" class="min-w-0 text-sm font-medium text-gray-800 cursor-pointer dark:text-white/90">
+                {{ role.name }}
+              </label>
+              @if (role.isSystem) {
+              <span class="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-theme-xs font-medium text-gray-600 dark:bg-white/5 dark:text-gray-400">{{ 'common.systemRole' | translate }}</span>
+              }
+              @if (role.status !== 'ACTIVE') {
+              <span class="shrink-0 rounded-full bg-warning-50 px-2 py-0.5 text-theme-xs font-medium text-warning-600 dark:bg-warning-500/15 dark:text-orange-400">{{ 'common.roleInactive' | translate }}</span>
+              }
+            </div>
             @if (role.description) {
             <p class="mt-0.5 text-theme-xs text-gray-500 dark:text-gray-400">{{ role.description }}</p>
             }
-            @if (role.permissions.length) {
-            <p class="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">
-              {{ 'users.roles.permissions' | translate: { permissions: role.permissions.join(', ') } }}
-            </p>
-            }
-            @if (!role.canAssign) {
-            <p class="mt-1 text-theme-xs text-warning-600 dark:text-orange-400">
-              {{ 'users.roles.cannotAssign' | translate }}
-            </p>
-            } @else if (user().isProtected && role.code === 'admin') {
+            @if (user().isProtected && role.code === 'admin') {
             <p class="mt-1 text-theme-xs text-warning-600 dark:text-orange-400">
               {{ 'users.roles.protectedAdmin' | translate }}
+            </p>
+            } @else if (locked(role)) {
+            <p class="mt-1 text-theme-xs text-warning-600 dark:text-orange-400">
+              {{ 'users.roles.inactiveHint' | translate }}
             </p>
             }
           </div>
