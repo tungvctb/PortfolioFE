@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, QueryList, ViewChildren, ChangeDetectorRef } from '@angular/core';
+import { Component, ElementRef, QueryList, ViewChildren, ChangeDetectorRef, computed, inject } from '@angular/core';
 import { SidebarService } from '../../services/sidebar.service';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -7,7 +7,8 @@ import type { TextKey } from '../../../i18n/ui-text';
 import { SafeHtmlPipe } from '../../pipe/safe-html.pipe';
 import { SidebarWidgetComponent } from './app-sidebar-widget.component';
 import { combineLatest, Subscription } from 'rxjs';
-import { ADMIN_FEATURES, ADMIN_HOME } from '../../admin-features';
+import { ADMIN_FEATURES, ADMIN_HOME, canSeeFeature } from '../../admin-features';
+import { AuthService } from '../../services/auth.service';
 
 type NavItem = {
   nameKey: TextKey;
@@ -39,15 +40,21 @@ export class AppSidebarComponent {
 
   readonly homePath = ADMIN_HOME;
 
-  // Tổng quan + các tính năng đã làm xong (có path) trong admin-features.ts
-  navItems: NavItem[] = [
-    { icon: OVERVIEW_ICON, nameKey: 'layout.overview', path: ADMIN_HOME, exact: true },
-    ...ADMIN_FEATURES.filter(feature => feature.path).map(feature => ({
-      icon: feature.icon ?? DEFAULT_ICON,
-      nameKey: feature.nameKey,
-      path: feature.path,
-    })),
-  ];
+  private readonly auth = inject(AuthService);
+
+  // Tổng quan + các tính năng đã làm xong (có path) trong admin-features.ts, bỏ mục người dùng thiếu quyền xem.
+  // Tính lại khi quyền đổi (refresh token, đăng nhập ở tab khác)
+  readonly navItems = computed<NavItem[]>(() => {
+    const permissions = this.auth.user()?.permissions ?? [];
+    return [
+      { icon: OVERVIEW_ICON, nameKey: 'layout.overview', path: ADMIN_HOME, exact: true },
+      ...ADMIN_FEATURES.filter(feature => feature.path && canSeeFeature(feature, permissions)).map(feature => ({
+        icon: feature.icon ?? DEFAULT_ICON,
+        nameKey: feature.nameKey,
+        path: feature.path,
+      })),
+    ];
+  });
 
   openSubmenu: string | null | number = null;
   subMenuHeights: { [key: string]: number } = {};
@@ -133,7 +140,7 @@ export class AppSidebarComponent {
   }
 
   private setActiveMenuFromRoute(currentUrl: string) {
-    this.navItems.forEach((nav, i) => {
+    this.navItems().forEach((nav, i) => {
       nav.subItems?.forEach(subItem => {
         if (currentUrl === subItem.path) {
           const key = `main-${i}`;

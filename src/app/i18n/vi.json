@@ -39,7 +39,9 @@
       "study": "Học tập",
       "other": "Loại {{type}}"
     },
-    "periodUntilNow": "{{from}} – nay"
+    "periodUntilNow": "{{from}} – nay",
+    "systemRole": "Hệ thống",
+    "roleInactive": "Ngừng hoạt động"
   },
   "layout": {
     "menu": "Menu",
@@ -60,7 +62,8 @@
       "projects": "Quản lý project",
       "users": "Quản lý user",
       "skills": "Quản lý kỹ năng",
-      "experiences": "Quản lý kinh nghiệm"
+      "experiences": "Quản lý kinh nghiệm",
+      "roles": "Role và quyền"
     },
     "public": {
       "skipToContent": "Bỏ qua, đến nội dung chính",
@@ -87,6 +90,7 @@
     "overview": "Tổng quan | Portfolio",
     "projects": "Project | Portfolio",
     "users": "Quản lý user | Portfolio",
+    "roles": "Role và quyền | Portfolio",
     "skills": "Kỹ năng | Portfolio",
     "experiences": "Kinh nghiệm | Portfolio",
     "signIn": "Đăng nhập | Portfolio",
@@ -312,6 +316,10 @@
     "users": {
       "name": "Quản lý user",
       "description": "Xem, tìm kiếm, khóa, xóa user và gán role."
+    },
+    "roles": {
+      "name": "Role và quyền",
+      "description": "Tạo role, đặt quyền cho từng role."
     }
   },
   "validation": {
@@ -484,13 +492,66 @@
       "user": "Người dùng:",
       "loadFailed": "Không tải được dữ liệu",
       "legend": "Role của người dùng",
-      "permissions": "Quyền: {{permissions}}",
-      "cannotAssign": "Bạn không thể cấp hoặc gỡ role này vì nó có quyền bạn không có.",
       "protectedAdmin": "Không thể gỡ role Admin của tài khoản hệ thống.",
+      "inactiveHint": "Role đang ngừng hoạt động nên không cấp thêm được.",
       "empty": "Chưa có role nào để gán.",
       "grantAdminTitle": "Cấp role Admin",
       "grantAdminMessage": "Người này sẽ có toàn quyền, gồm cả quyền khóa và xóa người khác.",
       "delayNote": "Người này có quyền mới sau tối đa 15 phút, hoặc ngay khi đăng nhập lại."
+    }
+  },
+  "roles": {
+    "title": "Danh sách role",
+    "intro": "Role hệ thống (Admin, Editor, Viewer) chỉ xem được. Gán role cho từng người ở trang Quản lý user.",
+    "add": "Tạo role",
+    "empty": "Chưa có role nào.",
+    "userCount": "Người dùng: {{count}}",
+    "permissionCount": "Quyền: {{count}}",
+    "action": {
+      "viewPermissionsOf": "Xem quyền của {{name}}",
+      "editPermissionsOf": "Sửa quyền của {{name}}"
+    },
+    "form": {
+      "editTitle": "Sửa role",
+      "name": "Tên role",
+      "namePlaceholder": "Ví dụ: Biên tập nội dung",
+      "nameHint": "Từ {{min}} tới {{max}} ký tự, không trùng role khác và tên role hệ thống.",
+      "description": "Mô tả",
+      "descriptionPlaceholder": "Role này dùng cho việc gì (không bắt buộc)",
+      "descriptionCount": "{{count}}/{{max}} ký tự",
+      "newRoleNote": "Role mới chưa có quyền nào. Tạo xong, bấm nút quyền ở dòng của role để đặt quyền. Mã role tạo từ tên và không đổi về sau."
+    },
+    "errors": {
+      "nameRequired": "Hãy nhập tên role.",
+      "nameLength": "Tên role phải có từ {{min}} tới {{max}} ký tự.",
+      "descriptionTooLong": "Mô tả tối đa {{max}} ký tự."
+    },
+    "notice": {
+      "created": "Đã tạo role",
+      "deleted": "Đã xóa role",
+      "permissionsSaved": "Đã lưu quyền của role",
+      "notFound": "Không tìm thấy role",
+      "missing": "“{{name}}” không còn tồn tại, có thể người khác đã xóa."
+    },
+    "deleteDialog": {
+      "title": "Xóa role?",
+      "message": "Role {{name}} sẽ bị xóa cùng các quyền của nó và không khôi phục được.",
+      "inUse": "Role này đang được gán cho {{count}} người dùng. Hãy gỡ role khỏi họ ở trang Quản lý user rồi mới xóa được."
+    },
+    "permissions": {
+      "title": "Quyền của role",
+      "roleLabel": "Role:",
+      "selected": "Đã chọn {{count}}/{{total}} quyền",
+      "loadFailed": "Không tải được quyền",
+      "systemLocked": "Role hệ thống chỉ xem, không đổi quyền được.",
+      "readOnly": "Bạn chỉ xem được, không có quyền đổi quyền của role.",
+      "ownOnly": "Bạn không có quyền xem danh mục quyền nên chỉ thấy các quyền role này đang có.",
+      "none": "Role này chưa có quyền nào.",
+      "adminOnly": "Chỉ role Admin có quyền này, không cấp cho role tùy chỉnh.",
+      "notOwned": "Bạn không có quyền này nên không cấp được.",
+      "changedTitle": "Quyền của role vừa bị đổi",
+      "changedMessage": "Người khác vừa đổi quyền của role này. Đã tải lại bản mới nhất, thay đổi của bạn chưa được lưu. Hãy chọn lại rồi lưu.",
+      "delayNote": "Người có role này nhận quyền mới sau tối đa 15 phút, hoặc ngay khi đăng nhập lại."
     }
   },
   "errors": {

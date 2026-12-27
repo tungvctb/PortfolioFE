@@ -29,7 +29,7 @@ const I18N = path.join(APP, 'i18n');
 // Nhóm khóa. Thêm nhóm mới trong file dịch thì thêm vào đây
 const GROUPS = [
   'common', 'layout', 'titles', 'features', 'validation', 'errors',
-  'home', 'publicProjects', 'auth', 'overview', 'users', 'projects', 'images', 'skills', 'experiences',
+  'home', 'publicProjects', 'auth', 'overview', 'users', 'roles', 'projects', 'images', 'skills', 'experiences',
 ];
 const KEY = new RegExp(`^(${GROUPS.join('|')})(\\.\\w+)+$`);
 // Khóa bị ghép lúc chạy: 'features.' + name

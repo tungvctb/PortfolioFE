@@ -2,13 +2,14 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UiText, UiTextPipe } from '../../i18n/ui-text';
-import { ADMIN_FEATURES, AdminFeature } from '../../shared/admin-features';
+import { ADMIN_FEATURES, AdminFeature, canSeeFeature } from '../../shared/admin-features';
 import { AlertComponent } from '../../shared/components/ui/alert/alert.component';
 import { BadgeComponent } from '../../shared/components/ui/badge/badge.component';
 import { ButtonComponent } from '../../shared/components/ui/button/button.component';
 import { AuthService } from '../../shared/services/auth.service';
 import { ExperienceService } from '../../shared/services/experience.service';
 import { ProjectService } from '../../shared/services/project.service';
+import { RoleService } from '../../shared/services/role.service';
 import { SkillService } from '../../shared/services/skill.service';
 import { apiErrorMessage } from '../../shared/utils/api-error';
 
@@ -27,8 +28,10 @@ export class OverviewComponent {
   private readonly projectService = inject(ProjectService);
   private readonly skillService = inject(SkillService);
   private readonly experienceService = inject(ExperienceService);
+  private readonly roleService = inject(RoleService);
 
-  readonly available = ADMIN_FEATURES.filter((f) => f.path);
+  /** Mục đã làm, bỏ mục người dùng thiếu quyền xem (menuPermission). */
+  readonly available = computed(() => ADMIN_FEATURES.filter((f) => f.path && canSeeFeature(f, this.permissions())));
   readonly missing = ADMIN_FEATURES.filter((f) => !f.path);
 
   /** Hàm đếm theo key của tính năng. Tính năng không có hàm đếm thì không hiện số. */
@@ -42,6 +45,7 @@ export class OverviewComponent {
     // Đếm qua route admin nên tính cả mục ẩn
     skills: async () => (await this.skillService.getAll()).length,
     experience: async () => (await this.experienceService.getAll()).length,
+    roles: async () => (await this.roleService.list()).length,
   };
 
   readonly counts = signal<Record<string, CountState>>({});
@@ -55,7 +59,7 @@ export class OverviewComponent {
     // Chạy lại khi quyền thay đổi (refresh token ở tab khác): mục mới có quyền mà chưa có số thì đếm
     effect(() => {
       const counts = this.counts();
-      const todo = this.available.filter((f) => this.canRead(f) && !counts[f.key]);
+      const todo = this.available().filter((f) => this.canRead(f) && !counts[f.key]);
       untracked(() => todo.forEach((f) => this.loadCount(f.key)));
     });
   }

@@ -1,0 +1,104 @@
+<app-modal [isOpen]="true" (close)="cancel()" className="m-4 w-full max-w-[720px] overflow-hidden">
+  <!-- Đầu và cuối đứng yên, chỉ danh sách quyền cuộn: nút Lưu luôn thấy được khi danh sách dài -->
+  <div
+    id="role-permissions-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="role-permissions-title"
+    class="flex max-h-[calc(100dvh-2rem)] flex-col outline-hidden wrap-anywhere"
+  >
+    <div class="shrink-0 px-5 pt-5 pb-4 sm:px-8 sm:pt-8">
+      <h3 id="role-permissions-title" class="pr-12 mb-1 text-lg font-medium text-gray-800 dark:text-white/90">
+        {{ 'roles.permissions.title' | translate }}
+      </h3>
+      <div class="flex flex-wrap items-center pr-12 gap-x-2 gap-y-1">
+        <p class="min-w-0 text-sm text-gray-500 dark:text-gray-400">
+          {{ 'roles.permissions.roleLabel' | translate }} <strong class="font-medium text-gray-800 dark:text-white/90">{{ detail()?.name ?? role().name }}</strong>
+        </p>
+        @if (isSystem()) {
+        <span class="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-theme-xs font-medium text-gray-600 dark:bg-white/5 dark:text-gray-400">{{ 'common.systemRole' | translate }}</span>
+        }
+      </div>
+      @if (!loading() && !loadError()) {
+      <p class="mt-2 text-theme-xs text-gray-500 dark:text-gray-400" aria-live="polite">
+        {{ 'roles.permissions.selected' | translate: { count: selected().length, total: catalog().length } }}
+      </p>
+      }
+    </div>
+
+    <div class="min-h-0 flex-1 overflow-y-auto border-y border-gray-100 px-5 py-4 sm:px-8 dark:border-gray-800" [attr.aria-busy]="loading()">
+      @if (alert(); as a) {
+      <div role="alert" class="mb-4">
+        <app-alert [variant]="a.variant" [title]="a.title | uiText" [message]="a.message | uiText" />
+      </div>
+      }
+
+      @if (loading()) {
+      <p role="status" class="py-8 text-sm text-center text-gray-500 dark:text-gray-400">{{ 'common.loading' | translate }}</p>
+      } @else if (loadError()) {
+      <div role="alert" class="space-y-4">
+        <app-alert variant="error" [title]="'roles.permissions.loadFailed' | translate" [message]="loadError() | uiText" />
+        <app-button size="sm" variant="outline" (btnClick)="load()">{{ 'common.action.retry' | translate }}</app-button>
+      </div>
+      } @else {
+      @if (isSystem()) {
+      <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">{{ 'roles.permissions.systemLocked' | translate }}</p>
+      } @else if (!canReadCatalog()) {
+      <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">{{ 'roles.permissions.ownOnly' | translate }}</p>
+      } @else if (!editable()) {
+      <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">{{ 'roles.permissions.readOnly' | translate }}</p>
+      }
+
+      <div class="space-y-5">
+        @for (group of groups(); track group.module) {
+        <fieldset class="min-w-0" [disabled]="saving()">
+          <legend class="mb-2 text-theme-xs font-semibold tracking-wide text-gray-500 uppercase dark:text-gray-400">{{ group.module }}</legend>
+          <ul class="divide-y divide-gray-100 rounded-xl border border-gray-200 dark:divide-gray-800 dark:border-gray-800">
+            @for (p of group.items; track p.id) {
+            @let reason = editable() ? lockReason(p) : null;
+            <li class="flex items-start gap-3 px-3 py-2.5">
+              <input
+                type="checkbox"
+                [id]="'perm-' + p.id"
+                [checked]="isSelected(p)"
+                [disabled]="isLocked(p)"
+                [attr.aria-describedby]="'perm-' + p.id + '-desc'"
+                (change)="toggle(p, $any($event.target).checked)"
+                class="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded-md accent-brand-500 disabled:cursor-not-allowed"
+              />
+              <div class="min-w-0 flex-1">
+                <label [for]="'perm-' + p.id" class="block font-mono text-sm text-gray-800 dark:text-white/90" [class.cursor-pointer]="!isLocked(p)">{{ p.code }}</label>
+                <p [id]="'perm-' + p.id + '-desc'" class="mt-0.5 text-theme-xs text-gray-500 dark:text-gray-400">
+                  @if (p.description) { {{ p.description }} }
+                  @if (reason) {
+                  <span class="block mt-0.5 text-warning-600 dark:text-orange-400">{{ reason | uiText }}</span>
+                  }
+                </p>
+              </div>
+            </li>
+            }
+          </ul>
+        </fieldset>
+        } @empty {
+        <p class="py-4 text-sm text-center text-gray-500 dark:text-gray-400">{{ 'roles.permissions.none' | translate }}</p>
+        }
+      </div>
+
+      @if (editable()) {
+      <p class="mt-4 text-theme-xs text-gray-500 dark:text-gray-400">{{ 'roles.permissions.delayNote' | translate }}</p>
+      }
+      }
+    </div>
+
+    <div class="flex shrink-0 items-center justify-end gap-3 px-5 py-4 sm:px-8">
+      @if (editable() && !loadError()) {
+      <app-button size="sm" variant="outline" [disabled]="saving()" (btnClick)="cancel()">{{ 'common.action.cancel' | translate }}</app-button>
+      <app-button size="sm" [disabled]="saving() || loading() || !dirty()" (btnClick)="save()">
+        {{ (saving() ? 'common.action.saving' : 'common.action.save') | translate }}
+      </app-button>
+      } @else {
+      <app-button size="sm" variant="outline" (btnClick)="cancel()">{{ 'common.close' | translate }}</app-button>
+      }
+    </div>
+  </div>
+</app-modal>

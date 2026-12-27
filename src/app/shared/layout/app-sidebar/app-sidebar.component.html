@@ -73,7 +73,7 @@
             }
           </h2>
           <ul class="flex flex-col gap-1">
-            @for (nav of navItems; track $index;let i = $index) {
+            @for (nav of navItems(); track nav.nameKey;let i = $index) {
             <li>
               @if (nav.subItems) {
                 <button

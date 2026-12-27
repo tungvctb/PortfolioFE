@@ -80,9 +80,13 @@ export class UserRolesFormComponent implements OnInit {
     }
   }
 
-  /** Ô role bị khóa: role không cấp được, hoặc Admin của tài khoản hệ thống. */
+  /**
+   * Ô role bị khóa: Admin của tài khoản hệ thống, hoặc role ngừng hoạt động mà user chưa có (server không cho cấp,
+   * gỡ thì được). Role có quyền mà người gọi không có thì không khóa ở đây: server trả 403 và câu lỗi hiện ở trên.
+   */
   locked(role: RoleOption): boolean {
-    return !role.canAssign || (this.user().isProtected && role.code === ADMIN_CODE);
+    if (this.user().isProtected && role.code === ADMIN_CODE) return true;
+    return role.status !== 'ACTIVE' && !this.original().includes(role.id);
   }
 
   toggle(role: RoleOption, checked: boolean) {

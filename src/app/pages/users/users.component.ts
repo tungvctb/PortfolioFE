@@ -45,6 +45,10 @@ export class UsersComponent implements OnInit {
   readonly canRead = computed(() => this.permissions().includes('users.read'));
   readonly canUpdate = computed(() => this.permissions().includes('users.update'));
   readonly canDelete = computed(() => this.permissions().includes('users.delete'));
+  /** Danh sách role (bộ lọc, hộp thoại gán role) cần roles.read. */
+  readonly canReadRoles = computed(() => this.permissions().includes('roles.read'));
+  /** Gán role: API đòi roles.assign-user, hộp thoại cần thêm roles.read để có danh sách role. */
+  readonly canAssignRoles = computed(() => this.canReadRoles() && this.permissions().includes('roles.assign-user'));
   private readonly myId = computed(() => this.auth.user()?.id ?? '');
 
   readonly users = signal<UserListItem[]>([]);
@@ -93,6 +97,8 @@ export class UsersComponent implements OnInit {
   }
 
   private async loadRoleOptions() {
+    // Thiếu roles.read thì bỏ lọc theo từng role, không gọi API để khỏi hiện lỗi
+    if (!this.canReadRoles()) return;
     try {
       this.roleOptions.set(await this.userService.roles());
     } catch {
@@ -179,7 +185,7 @@ export class UsersComponent implements OnInit {
 
   /** Còn việc nào để bấm trên dòng này. */
   showActions(user: UserListItem): boolean {
-    return !this.isMe(user) && (this.canUpdate() || (this.canDelete() && !user.isProtected));
+    return !this.isMe(user) && (this.canUpdate() || this.canAssignRoles() || (this.canDelete() && !user.isProtected));
   }
 
   private modalOpen(): boolean {
@@ -189,7 +195,7 @@ export class UsersComponent implements OnInit {
   // ---- Gán role ----
 
   openRoles(user: UserListItem) {
-    if (this.modalOpen()) return;
+    if (this.modalOpen() || !this.canAssignRoles()) return;
     this.notice.set(null);
     this.rolesTarget.set(user);
   }
