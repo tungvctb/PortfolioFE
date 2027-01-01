@@ -8,7 +8,8 @@ import {
   Input,
   Output,
   ViewChild,
-  afterNextRender
+  afterNextRender,
+  signal
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -33,9 +34,16 @@ export class ModalComponent {
   @Input() className = '';
   @Input() showCloseButton = true;
   @Input() isFullscreen = false;
+  /** Form trong modal có thay đổi chưa lưu: bấm nền, Esc hay nút đóng thì hỏi lại trước khi đóng. */
+  @Input() dirty = false;
 
   @ViewChild('panel') private panel?: ElementRef<HTMLElement>;
+  @ViewChild('confirmBox') private confirmBox?: ElementRef<HTMLElement>;
   private returnFocusTo: Element | null = null;
+
+  /** Đang hiện hộp hỏi có bỏ thay đổi không. */
+  readonly confirming = signal(false);
+  private confirmReturnFocusTo: Element | null = null;
 
   constructor(private el: ElementRef<HTMLElement>, private injector: Injector) {}
 
@@ -60,6 +68,8 @@ export class ModalComponent {
         this.focusPanel();
       }, { injector: this.injector });
     } else {
+      this.confirming.set(false);
+      this.confirmReturnFocusTo = null;
       ModalComponent.opened.splice(index, 1);
       ModalComponent.lockBackground();
       this.restoreFocus();
@@ -102,10 +112,49 @@ export class ModalComponent {
     });
   }
 
-  /** Giữ Tab quay vòng trong modal trên cùng: ở cuối thì về đầu, Shift+Tab ở đầu thì về cuối. */
+  /**
+   * Yêu cầu đóng: form đã sửa thì hỏi lại, chưa sửa thì đóng ngay.
+   * Nút Hủy của form cũng nên gọi hàm này (qua biến template) để được hỏi như nút đóng.
+   */
+  requestClose() {
+    if (!this.isOpen || this.confirming()) return;
+    if (!this.dirty) {
+      this.close.emit();
+      return;
+    }
+    this.confirmReturnFocusTo = document.activeElement;
+    this.confirming.set(true);
+    // Chờ vẽ xong hộp hỏi rồi mới đưa focus vào nút an toàn (ở lại sửa tiếp)
+    afterNextRender(() => {
+      this.confirmBox?.nativeElement.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+    }, { injector: this.injector });
+  }
+
+  /** Ở lại sửa tiếp: tắt hộp hỏi, trả focus về ô đang sửa. */
+  keepEditing() {
+    if (!this.confirming()) return;
+    const target = this.confirmReturnFocusTo;
+    this.confirmReturnFocusTo = null;
+    this.confirming.set(false);
+    // Chờ bỏ inert khỏi nội dung modal rồi mới focus lại được
+    afterNextRender(() => {
+      const panel = this.panel?.nativeElement;
+      if (target instanceof HTMLElement && panel?.contains(target)) target.focus({ preventScroll: true });
+      else panel?.focus();
+    }, { injector: this.injector });
+  }
+
+  /** Bỏ thay đổi và đóng. Focus trả về nút đã mở modal như khi đóng bình thường. */
+  discardChanges() {
+    this.confirming.set(false);
+    this.confirmReturnFocusTo = null;
+    this.close.emit();
+  }
+
+  /** Giữ Tab quay vòng trong modal trên cùng (hoặc trong hộp hỏi nếu đang hiện): ở cuối thì về đầu, Shift+Tab ở đầu thì về cuối. */
   onTab(event: Event) {
     const e = event as KeyboardEvent;
-    const panel = this.panel?.nativeElement;
+    const panel = (this.confirming() ? this.confirmBox : this.panel)?.nativeElement;
     if (!panel || ModalComponent.opened.at(-1) !== this) return;
 
     const items = Array.from(
@@ -133,7 +182,7 @@ export class ModalComponent {
 
   onBackdropClick(event: MouseEvent) {
     if (!this.isFullscreen) {
-      this.close.emit();
+      this.requestClose();
     }
   }
 
@@ -141,10 +190,11 @@ export class ModalComponent {
     event.stopPropagation();
   }
 
- @HostListener('document:keydown.escape')
+  @HostListener('document:keydown.escape')
   onEscape() {
-    if (this.isOpen) {
-      this.close.emit();
-    }
+    // Chỉ modal trên cùng nhận Esc; đang hỏi thì Esc = ở lại sửa tiếp
+    if (!this.isOpen || ModalComponent.opened.at(-1) !== this) return;
+    if (this.confirming()) this.keepEditing();
+    else this.requestClose();
   }
 }

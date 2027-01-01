@@ -20,6 +20,12 @@
     },
     "reloading": "Reloading...",
     "changesSaved": "Changes saved",
+    "discardChanges": {
+      "title": "Discard unsaved changes?",
+      "message": "You have changed this form but not saved it. If you close it, your changes will be lost.",
+      "keepEditing": "Keep editing",
+      "discard": "Discard changes"
+    },
     "noPermissionHint": "You do not have permission to do this. If you were just given access, sign out and sign in again.",
     "hidden": "Hidden",
     "showOnSite": "Show on the public site",

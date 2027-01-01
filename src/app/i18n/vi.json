@@ -20,6 +20,12 @@
     },
     "reloading": "Đang tải lại...",
     "changesSaved": "Đã lưu thay đổi",
+    "discardChanges": {
+      "title": "Bỏ thay đổi chưa lưu?",
+      "message": "Bạn đã sửa form này nhưng chưa lưu. Đóng lại thì các thay đổi sẽ mất.",
+      "keepEditing": "Sửa tiếp",
+      "discard": "Bỏ thay đổi"
+    },
     "noPermissionHint": "Bạn không có quyền thực hiện thao tác này. Nếu vừa được cấp quyền, hãy đăng xuất rồi đăng nhập lại.",
     "hidden": "Đang ẩn",
     "showOnSite": "Hiện trên trang công khai",

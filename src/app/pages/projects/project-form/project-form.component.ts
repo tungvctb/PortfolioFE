@@ -112,6 +112,16 @@ export class ProjectFormComponent implements OnInit {
   /** Project đã lưu nhưng ảnh chưa lên: đóng form thì vẫn báo trang cha. */
   private pendingSaved: Project | null = null;
 
+  /** Giá trị các ô lúc mở form hoặc lần lưu gần nhất, để biết form đã bị sửa chưa. */
+  private readonly savedForm = signal('');
+
+  /** Có thay đổi chưa lưu (kể cả ảnh vừa chọn hoặc vừa gỡ): đóng modal thì hỏi lại. */
+  readonly dirty = computed(() => {
+    if (this.saving()) return false;
+    const { file, remove } = this.imageSelection();
+    return !!file || remove || JSON.stringify(this.form()) !== this.savedForm();
+  });
+
   ngOnInit() {
     this.target = this.project;
     if (this.target) {
@@ -126,6 +136,7 @@ export class ProjectFormComponent implements OnInit {
         isPublished: !!t.isPublished,
       });
     }
+    this.savedForm.set(JSON.stringify(this.form()));
     this.focus('title');
   }
 
@@ -191,6 +202,7 @@ export class ProjectFormComponent implements OnInit {
 
     // Từ đây project đã có trên server: lần Lưu sau là sửa, không tạo thêm
     this.target = saved;
+    this.savedForm.set(JSON.stringify(form));
     const { file, remove } = this.imageSelection();
     if (!this.canEditImage || (!file && !remove)) {
       this.saving.set(false);

@@ -12,6 +12,7 @@
   <div
     #panel
     tabindex="-1"
+    [attr.inert]="confirming() ? '' : null"
     class="outline-hidden"
     [ngClass]="isFullscreen ? 'w-full h-full' : 'relative w-full rounded-3xl bg-white dark:bg-gray-900'"
     [class]="className"
@@ -21,7 +22,7 @@
     <button
       type="button"
       [attr.aria-label]="'common.close' | translate"
-      (click)="close.emit()"
+      (click)="requestClose()"
       class="absolute right-3 top-3 z-999 flex h-9.5 w-9.5 items-center justify-center rounded-full bg-gray-100 text-gray-400 transition-colors hover:bg-gray-200 hover:text-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white sm:right-6 sm:top-6 sm:h-11 sm:w-11"
     >
       <svg
@@ -44,5 +45,44 @@
       <ng-content></ng-content>
     </div>
   </div>
+
+  <!-- Hỏi lại trước khi bỏ thay đổi chưa lưu -->
+  @if (confirming()) {
+  <div class="fixed inset-0 z-99999 flex items-center justify-center bg-gray-900/40 p-4" (click)="keepEditing()">
+    <div
+      #confirmBox
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="modal-discard-title"
+      aria-describedby="modal-discard-message"
+      class="w-full max-w-[400px] rounded-2xl bg-white p-6 shadow-theme-xl dark:bg-gray-900"
+      (click)="$event.stopPropagation()"
+    >
+      <h4 id="modal-discard-title" class="mb-2 text-lg font-medium text-gray-800 dark:text-white/90">
+        {{ 'common.discardChanges.title' | translate }}
+      </h4>
+      <p id="modal-discard-message" class="mb-6 text-sm text-gray-500 dark:text-gray-400">
+        {{ 'common.discardChanges.message' | translate }}
+      </p>
+      <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <button
+          type="button"
+          data-autofocus
+          (click)="keepEditing()"
+          class="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 focus:outline-hidden focus-visible:ring-3 focus-visible:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-300"
+        >
+          {{ 'common.discardChanges.keepEditing' | translate }}
+        </button>
+        <button
+          type="button"
+          (click)="discardChanges()"
+          class="inline-flex items-center justify-center rounded-lg bg-error-500 px-4 py-3 text-sm font-medium text-white shadow-theme-xs hover:bg-error-600 focus:outline-hidden focus-visible:ring-3 focus-visible:ring-error-500/30"
+        >
+          {{ 'common.discardChanges.discard' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+  }
 </div>
 }
