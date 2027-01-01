@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Injector, Input, OnInit, Output, ViewChild, inject, signal } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Injector, Input, OnInit, Output, ViewChild, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UiText, UiTextPipe } from '../../../i18n/ui-text';
 import { CheckboxComponent } from '../../../shared/components/form/input/checkbox.component';
@@ -70,6 +70,12 @@ export class SkillFormComponent implements OnInit {
   readonly formError = signal<UiText | null>(null);
   readonly saving = signal(false);
 
+  /** Giá trị các ô lúc mở form, để biết form đã bị sửa chưa. */
+  private readonly initialForm = signal('');
+
+  /** Có thay đổi chưa lưu: đóng modal thì hỏi lại. */
+  readonly dirty = computed(() => !this.saving() && JSON.stringify(this.form()) !== this.initialForm());
+
   ngOnInit() {
     this.target = this.skill;
     const t = this.target;
@@ -78,6 +84,7 @@ export class SkillFormComponent implements OnInit {
         ? { name: t.name, category: t.category, level: t.level, sortOrder: t.sortOrder, isPublished: t.isPublished }
         : { name: '', category: '', level: DEFAULT_LEVEL, sortOrder: this.defaultSortOrder, isPublished: true }
     );
+    this.initialForm.set(JSON.stringify(this.form()));
     this.focus('name');
   }
 

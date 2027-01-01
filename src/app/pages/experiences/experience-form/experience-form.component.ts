@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Injector, Input, OnInit, Output, ViewChild, inject, signal } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Injector, Input, OnInit, Output, ViewChild, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UiText, UiTextPipe } from '../../../i18n/ui-text';
 import { CheckboxComponent } from '../../../shared/components/form/input/checkbox.component';
@@ -95,6 +95,12 @@ export class ExperienceFormComponent implements OnInit {
   readonly formError = signal<UiText | null>(null);
   readonly saving = signal(false);
 
+  /** Giá trị các ô lúc mở form, để biết form đã bị sửa chưa. */
+  private readonly initialForm = signal('');
+
+  /** Có thay đổi chưa lưu: đóng modal thì hỏi lại. */
+  readonly dirty = computed(() => !this.saving() && JSON.stringify(this.form()) !== this.initialForm());
+
   ngOnInit() {
     this.target = this.experience;
     const t = this.target;
@@ -110,6 +116,7 @@ export class ExperienceFormComponent implements OnInit {
         isPublished: t.isPublished,
       });
     }
+    this.initialForm.set(JSON.stringify(this.form()));
     this.focus('type');
   }
 

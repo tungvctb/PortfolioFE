@@ -1,5 +1,7 @@
 <app-modal
+  #modal
   [isOpen]="true"
+  [dirty]="dirty"
   (close)="close()"
   className="m-4 max-h-[calc(100dvh-2rem)] max-w-[584px] overflow-y-auto p-5 sm:p-8"
 >
@@ -147,7 +149,7 @@
     }
 
     <div class="flex items-center justify-end gap-3 mt-6">
-      <app-button size="sm" variant="outline" [disabled]="saving()" (btnClick)="close()">{{ 'common.action.cancel' | translate }}</app-button>
+      <app-button size="sm" variant="outline" [disabled]="saving()" (btnClick)="modal.requestClose()">{{ 'common.action.cancel' | translate }}</app-button>
       <app-button type="submit" size="sm" [disabled]="saving()">
         {{ (saving() ? 'common.action.saving' : 'common.action.save') | translate }}
       </app-button>
