@@ -34,8 +34,11 @@ export class ModalComponent {
   @Input() className = '';
   @Input() showCloseButton = true;
   @Input() isFullscreen = false;
-  /** Form trong modal có thay đổi chưa lưu: bấm nền, Esc hay nút đóng thì hỏi lại trước khi đóng. */
-  @Input() dirty = false;
+  /**
+   * Form trong modal có thay đổi chưa lưu: bấm nền, Esc hay nút đóng thì hỏi lại trước khi đóng.
+   * Nên truyền hàm (vd. signal computed) để lúc đóng đọc được giá trị mới nhất, không chờ change detection.
+   */
+  @Input() dirty: boolean | (() => boolean) = false;
 
   @ViewChild('panel') private panel?: ElementRef<HTMLElement>;
   @ViewChild('confirmBox') private confirmBox?: ElementRef<HTMLElement>;
@@ -44,6 +47,8 @@ export class ModalComponent {
   /** Đang hiện hộp hỏi có bỏ thay đổi không. */
   readonly confirming = signal(false);
   private confirmReturnFocusTo: Element | null = null;
+  /** Ô nhập được focus sau cùng trong modal, để "Sửa tiếp" trả focus về đúng ô đang gõ. */
+  private lastField: HTMLElement | null = null;
 
   constructor(private el: ElementRef<HTMLElement>, private injector: Injector) {}
 
@@ -61,6 +66,7 @@ export class ModalComponent {
 
     if (open) {
       this.returnFocusTo = document.activeElement;
+      this.lastField = null;
       ModalComponent.opened.push(this);
       // Chờ vẽ xong mới có nội dung modal để nhận focus
       afterNextRender(() => {
@@ -70,6 +76,7 @@ export class ModalComponent {
     } else {
       this.confirming.set(false);
       this.confirmReturnFocusTo = null;
+      this.lastField = null;
       ModalComponent.opened.splice(index, 1);
       ModalComponent.lockBackground();
       this.restoreFocus();
@@ -118,11 +125,17 @@ export class ModalComponent {
    */
   requestClose() {
     if (!this.isOpen || this.confirming()) return;
-    if (!this.dirty) {
+    const dirty = typeof this.dirty === 'function' ? this.dirty() : this.dirty;
+    if (!dirty) {
       this.close.emit();
       return;
     }
-    this.confirmReturnFocusTo = document.activeElement;
+    // Về ô đang gõ sau cùng; chưa có ô nào thì về nút vừa bấm (X, Hủy)
+    const panel = this.panel?.nativeElement;
+    const active = document.activeElement;
+    this.confirmReturnFocusTo =
+      this.lastField?.isConnected && panel?.contains(this.lastField) ? this.lastField
+        : active !== panel && panel?.contains(active) ? active : null;
     this.confirming.set(true);
     // Chờ vẽ xong hộp hỏi rồi mới đưa focus vào nút an toàn (ở lại sửa tiếp)
     afterNextRender(() => {
@@ -180,6 +193,15 @@ export class ModalComponent {
     }
   }
 
+  /** Ghi lại ô nhập vừa nhận focus (không đọc activeElement lúc đóng: bấm chuột đã làm ô mất focus). */
+  onFocusIn(event: FocusEvent) {
+    const el = event.target;
+    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement
+      || (el instanceof HTMLElement && el.isContentEditable)) {
+      this.lastField = el;
+    }
+  }
+
   onBackdropClick(event: MouseEvent) {
     if (!this.isFullscreen) {
       this.requestClose();
@@ -190,8 +212,10 @@ export class ModalComponent {
     event.stopPropagation();
   }
 
-  @HostListener('document:keydown.escape')
-  onEscape() {
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscape(event: Event) {
+    // Đang ghép chữ (gõ tiếng Việt, IME) thì Esc là của bộ gõ
+    if ((event as KeyboardEvent).isComposing) return;
     // Chỉ modal trên cùng nhận Esc; đang hỏi thì Esc = ở lại sửa tiếp
     if (!this.isOpen || ModalComponent.opened.at(-1) !== this) return;
     if (this.confirming()) this.keepEditing();
